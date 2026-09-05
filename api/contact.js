@@ -1,4 +1,4 @@
-import emailService from "../backend/service/email.service.js";
+import emailService from "./service/email.service.js";
 import { messagesCollection } from "./lib/mongo.js";
 
 function isValidEmail(email) {
