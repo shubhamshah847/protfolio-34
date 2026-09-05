@@ -48,15 +48,12 @@ export default async function handler(req, res) {
       message: submission.message,
     });
   } catch (error) {
-    console.error("Contact message saved, but email notification failed:", error);
     return res.status(502).json({
       ok: false,
       saved: true,
       error: "Message saved, but the email notification could not be sent.",
     });
   }
-
-  console.log("New contact form submission:", submission);
 
   return res.status(200).json({ ok: true, message: "Message received." });
 }
