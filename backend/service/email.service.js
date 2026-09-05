@@ -121,8 +121,6 @@ async function sendEmail(userEmail,name) {
                 Thank you for getting in touch with me.
                 I have successfully received your contact request.
               </p>
-
-
               <p style="
                 margin:0 0 28px;
                 color:#4b5563;
