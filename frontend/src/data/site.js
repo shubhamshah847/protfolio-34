@@ -8,16 +8,16 @@ export const SITE = {
   education: "BMS Institute of Technology and Management (BMSIT&M)",
   tagline:
     "I turn ideas into real projects — from student management systems to hackathon builds that mix hardware, software, and a bit of AI.",
-  email: "shubham@example.com",
+  email: "shubhamshah.business05@gmail.com",
   resumeUrl: "#",
   socials: [
-    { label: "GitHub", href: "https://github.com/", icon: "GitHub" },
+    { label: "GitHub", href: "https://github.com/shubhamshah847/", icon: "GitHub" },
     { label: "LinkedIn", href: "https://linkedin.com/", icon: "LinkedIn" },
-    { label: "Email", href: "mailto:shubham@example.com", icon: "Mail" },
+    { label: "Email", href: "shubhamshah.business05@gmail.com", icon: "Mail" },
   ],
   about: [
     "I'm a Computer Science Engineering student at BMSIT&M, Bengaluru, passionate about building software and learning how modern technology actually works under the hood.",
-    "I'm currently focused on full-stack web development — JavaScript, React, Node.js, Express, MongoDB, and PostgreSQL — and exploring generative AI, AI agents, APIs, and intelligent applications on the side.",
+    "I'm currently focused on full-stack web development — JavaScript, React, Node.js, Express, MongoDB and GEN_AI — and exploring generative AI, AI agents, APIs, and intelligent applications on the side.",
   ],
   facts: [
     { k: "education", v: "BMSIT&M, Bengaluru" },
@@ -48,30 +48,30 @@ export const SITE = {
       accent: "coral",
     },
     {
-      name: "hackfolio",
-      title: "Hackathon Project — Hardware x Software",
+      name: "Banking_System",
+      title: "Banking Transaction system ",
       description:
-        "A hackathon build combining a hardware sensor setup with a web dashboard for live monitoring, built under a tight 24-hour deadline.",
-      tags: ["React", "Node.js", "PostgreSQL", "IoT"],
-      github: "#",
-      live: "#",
+        " A backend project how the trasaction work in real bank ",
+      tags: [ "Node.js", "MOngoDB", "Express"],
+      github: "https://github.com/shubhamshah847/Bank_System",
+      live: "",
       accent: "teal",
     },
     {
-      name: "ai-agent-toolkit",
-      title: "AI Agent Playground",
+      name: "upcoming",
+      title: "upcoming",
       description:
-        "A small toolkit for experimenting with AI agents and APIs — chaining tool calls, testing prompts, and building simple intelligent workflows.",
+        "currently working on this project",
       tags: ["Node.js", "APIs", "Generative AI"],
       github: "#",
       live: "#",
       accent: "gold",
     },
     {
-      name: "task-tracker",
-      title: "Full-Stack Task Tracker",
+      name: "upcoming",
+      title: "Full-Stack Task E-commerce with AIr",
       description:
-        "A clean task management app with authentication, drag-and-drop boards, and a REST API backend for persistence.",
+        "upcoming",
       tags: ["React", "Express", "MongoDB"],
       github: "#",
       live: "#",
