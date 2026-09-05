@@ -17,6 +17,7 @@ const API_URL = import.meta.env.PROD && /^(https?:\/\/)?(localhost|127\.0\.0\.1)
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
+  const [successName, setSuccessName] = useState("");
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [error, setError] = useState("");
 
@@ -45,7 +46,9 @@ export default function Contact() {
         throw new Error(data.error || "Request failed");
       }
 
+      const firstName = formState.name.trim().split(/\s+/)[0];
       setFormState({ name: "", email: "", message: "" });
+      setSuccessName(firstName);
       setStatus("sent");
     } catch (err) {
       setStatus("error");
@@ -74,7 +77,7 @@ export default function Contact() {
                 <span className="tok-kw">status:</span> <span className="tok-str">"200 OK"</span>
               </span>
               <span className="code-line" style={{ marginTop: 10, color: "var(--text)" }}>
-                Thanks, {formState.name.split(" ")[0]} — I'll get back to you soon.
+                Thanks, {successName} — I'll get back to you soon.
               </span>
             </div>
           ) : (
