@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import contactRouter from "./routes/contact.js";
+import messageRouter from "./routes/message.js";
 
 dotenv.config();
 
@@ -41,6 +42,7 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api/contact", contactRouter);
+app.use("/api/message", messageRouter);
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use((err, _req, res, _next) => {
