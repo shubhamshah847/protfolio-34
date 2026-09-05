@@ -1,4 +1,4 @@
-import { sendEmail } from "./lib/email.js";
+import emailService from "../backend/service/email.service.js";
 import { messagesCollection } from "./lib/mongo.js";
 
 function isValidEmail(email) {
@@ -42,11 +42,7 @@ export default async function handler(req, res) {
   await messages.insertOne(submission);
 
   try {
-    await sendEmail({
-      name: submission.name,
-      email: submission.email,
-      message: submission.message,
-    });
+    await emailService.sendEmail(trimmedEmail, trimmedName);
   } catch (error) {
     return res.status(502).json({
       ok: false,
