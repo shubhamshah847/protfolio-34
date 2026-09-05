@@ -1,4 +1,4 @@
-import { messages } from "./data/messages.js";
+import { messagesCollection } from "./lib/mongo.js";
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
@@ -17,12 +17,18 @@ function getPageOptions(query = {}) {
   return { page, limit };
 }
 
-export default function handler(req, res) {
+export default async function handler(req, res) {
   if (req.method === "GET") {
     const { page, limit } = getPageOptions(req.query);
     const skip = (page - 1) * limit;
-    const total = messages.length;
-    const data = messages.slice().reverse().slice(skip, skip + limit);
+    const messages = await messagesCollection();
+    const total = await messages.countDocuments();
+    const data = await messages
+      .find({}, { projection: { _id: 0 } })
+      .sort({ receivedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .toArray();
 
     return res.status(200).json({
       ok: true,
@@ -51,7 +57,8 @@ export default function handler(req, res) {
       return res.status(400).json({ error: "That email address doesn't look right." });
     }
 
-    messages.push({
+    const messages = await messagesCollection();
+    await messages.insertOne({
       id: String(Date.now()),
       name: trimmedName,
       email: trimmedEmail,
@@ -64,13 +71,13 @@ export default function handler(req, res) {
 
   if (req.method === "DELETE") {
     const messageId = req.query?.id || req.url.split("/").filter(Boolean).pop();
-    const messageIndex = messages.findIndex((message) => message.id === messageId);
+    const messages = await messagesCollection();
+    const result = await messages.deleteOne({ id: messageId });
 
-    if (messageIndex === -1) {
+    if (result.deletedCount === 0) {
       return res.status(404).json({ error: "Message not found." });
     }
 
-    messages.splice(messageIndex, 1);
     return res.status(200).json({ ok: true, message: "Message deleted." });
   }
 

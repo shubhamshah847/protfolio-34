@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { messages } from "../data/messages.js";
 import emailService from "../service/email.service.js";
+import { messagesCollection } from "../lib/mongo.js";
 
 const router = Router();
 
@@ -30,7 +30,8 @@ router.post("/", async (req, res) => {
     receivedAt: new Date().toISOString(),
   };
 
-  messages.push(submission);
+  const messages = await messagesCollection();
+  await messages.insertOne(submission);
   await emailService.sendEmail(trimmedEmail, trimmedName);
 
   return res.status(200).json({ ok: true, message: "Message received." });

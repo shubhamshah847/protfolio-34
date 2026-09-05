@@ -1,5 +1,5 @@
-import { messages } from "./data/messages.js";
 import { sendEmail } from "./lib/email.js";
+import { messagesCollection } from "./lib/mongo.js";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -7,7 +7,9 @@ function isValidEmail(email) {
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
-    return res.status(200).json({ count: messages.length, submissions: messages });
+    const messages = await messagesCollection();
+    const submissions = await messages.find({}, { projection: { _id: 0 } }).sort({ receivedAt: -1 }).toArray();
+    return res.status(200).json({ count: submissions.length, submissions });
   }
 
   if (req.method !== "POST") {
@@ -36,7 +38,8 @@ export default async function handler(req, res) {
     receivedAt: new Date().toISOString(),
   };
 
-  messages.push(submission);
+  const messages = await messagesCollection();
+  await messages.insertOne(submission);
 
   try {
     await sendEmail({

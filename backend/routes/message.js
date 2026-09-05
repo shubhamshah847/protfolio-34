@@ -1,11 +1,11 @@
 import { Router } from "express";
-import { messages } from "../data/messages.js";
+import { messagesCollection } from "../lib/mongo.js";
 
 const router = Router();
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
-router.get("/", (req, res) => {
+router.get("/", async (req, res) => {
   const requestedPage = Number.parseInt(req.query.page, 10);
   const requestedLimit = Number.parseInt(req.query.limit, 10);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -14,8 +14,14 @@ router.get("/", (req, res) => {
     : DEFAULT_LIMIT;
   const skip = (page - 1) * limit;
 
-  const total = messages.length;
-  const pageMessages = messages.slice().reverse().slice(skip, skip + limit);
+  const messages = await messagesCollection();
+  const total = await messages.countDocuments();
+  const pageMessages = await messages
+    .find({}, { projection: { _id: 0 } })
+    .sort({ receivedAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .toArray();
 
   return res.json({
     ok: true,
@@ -31,14 +37,14 @@ router.get("/", (req, res) => {
   });
 });
 
-router.delete("/:id", (req, res) => {
-  const messageIndex = messages.findIndex((message) => message.id === req.params.id);
+router.delete("/:id", async (req, res) => {
+  const messages = await messagesCollection();
+  const result = await messages.deleteOne({ id: req.params.id });
 
-  if (messageIndex === -1) {
+  if (result.deletedCount === 0) {
     return res.status(404).json({ error: "Message not found." });
   }
 
-  messages.splice(messageIndex, 1);
   return res.json({ ok: true, message: "Message deleted." });
 });
 
