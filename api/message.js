@@ -62,6 +62,18 @@ export default function handler(req, res) {
     return res.status(200).json({ ok: true, message: "Message received." });
   }
 
-  res.setHeader("Allow", "GET, POST");
+  if (req.method === "DELETE") {
+    const messageId = req.query?.id || req.url.split("/").filter(Boolean).pop();
+    const messageIndex = messages.findIndex((message) => message.id === messageId);
+
+    if (messageIndex === -1) {
+      return res.status(404).json({ error: "Message not found." });
+    }
+
+    messages.splice(messageIndex, 1);
+    return res.status(200).json({ ok: true, message: "Message deleted." });
+  }
+
+  res.setHeader("Allow", "GET, POST, DELETE");
   return res.status(405).json({ error: "Method not allowed" });
 }

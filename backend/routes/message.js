@@ -31,4 +31,15 @@ router.get("/", (req, res) => {
   });
 });
 
+router.delete("/:id", (req, res) => {
+  const messageIndex = messages.findIndex((message) => message.id === req.params.id);
+
+  if (messageIndex === -1) {
+    return res.status(404).json({ error: "Message not found." });
+  }
+
+  messages.splice(messageIndex, 1);
+  return res.json({ ok: true, message: "Message deleted." });
+});
+
 export default router;

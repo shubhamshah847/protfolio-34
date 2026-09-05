@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { messages } from "../data/messages.js";
+import emailService from "../service/email.service.js";
 
 const router = Router();
 
@@ -7,7 +8,7 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { name, email, message } = req.body || {};
 
   const trimmedName = String(name || "").trim();
@@ -30,6 +31,7 @@ router.post("/", (req, res) => {
   };
 
   messages.push(submission);
+  await emailService.sendEmail(trimmedEmail, trimmedName);
 
   return res.status(200).json({ ok: true, message: "Message received." });
 });

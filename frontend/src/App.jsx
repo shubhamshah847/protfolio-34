@@ -5,6 +5,7 @@ import About from "./components/About.jsx";
 import Projects from "./components/Projects.jsx";
 import Skills from "./components/Skills.jsx";
 import Contact from "./components/Contact.jsx";
+import Messages from "./components/Messages.jsx";
 import Footer from "./components/Footer.jsx";
 import { TABS } from "./data/site.js";
 import { useActiveSection } from "./hooks/useActiveSection.js";
@@ -12,6 +13,10 @@ import { useActiveSection } from "./hooks/useActiveSection.js";
 const SECTION_IDS = TABS.map((t) => t.id);
 
 export default function App() {
+  if (window.location.pathname === "/messages") {
+    return <Messages />;
+  }
+
   const active = useActiveSection(SECTION_IDS);
 
   const scrollTo = useCallback((id) => {

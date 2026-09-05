@@ -30,7 +30,7 @@ app.use(
 
       callback(null, false);
     },
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
@@ -43,6 +43,8 @@ app.get("/", (_req, res) => {
 
 app.use("/api/contact", contactRouter);
 app.use("/api/message", messageRouter);
+app.use("/api/shubham/message", messageRouter);
+app.use("/shubham/message", messageRouter);
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use((err, _req, res, _next) => {
