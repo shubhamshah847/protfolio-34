@@ -1,4 +1,4 @@
-const submissions = [];
+import { messages } from "./data/messages.js";
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -6,7 +6,7 @@ function isValidEmail(email) {
 
 export default function handler(req, res) {
   if (req.method === "GET") {
-    return res.status(200).json({ count: submissions.length, submissions });
+    return res.status(200).json({ count: messages.length, submissions: messages });
   }
 
   if (req.method !== "POST") {
@@ -28,13 +28,14 @@ export default function handler(req, res) {
   }
 
   const submission = {
+    id: String(Date.now()),
     name: trimmedName,
     email: trimmedEmail,
     message: trimmedMessage,
     receivedAt: new Date().toISOString(),
   };
 
-  submissions.push(submission);
+  messages.push(submission);
   console.log("New contact form submission:", submission);
 
   return res.status(200).json({ ok: true, message: "Message received." });

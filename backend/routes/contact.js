@@ -10,21 +10,26 @@ function isValidEmail(email) {
 router.post("/", (req, res) => {
   const { name, email, message } = req.body || {};
 
-  if (!name || !email || !message) {
+  const trimmedName = String(name || "").trim();
+  const trimmedEmail = String(email || "").trim();
+  const trimmedMessage = String(message || "").trim();
+
+  if (!trimmedName || !trimmedEmail || !trimmedMessage) {
     return res.status(400).json({ error: "name, email and message are all required." });
   }
-  if (!isValidEmail(email)) {
+  if (!isValidEmail(trimmedEmail)) {
     return res.status(400).json({ error: "That email address doesn't look right." });
   }
 
   const submission = {
-    name: String(name).trim(),
-    email: String(email).trim(),
-    message: String(message).trim(),
+    id: String(Date.now()),
+    name: trimmedName,
+    email: trimmedEmail,
+    message: trimmedMessage,
     receivedAt: new Date().toISOString(),
   };
 
-  messages.push({ id: String(Date.now()), ...submission });
+  messages.push(submission);
 
   return res.status(200).json({ ok: true, message: "Message received." });
 });
