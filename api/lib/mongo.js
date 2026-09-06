@@ -14,7 +14,11 @@ export async function messagesCollection() {
       throw new Error("MONGO_URI is not configured.");
     }
     const client = new MongoClient(uri, clientOptions);
-    clientPromise = client.connect();
+    clientPromise = client.connect().catch((error) => {
+      clientPromise = undefined;
+      globalThis.__portfolioMongoClient = undefined;
+      throw error;
+    });
     globalThis.__portfolioMongoClient = clientPromise;
   }
 
