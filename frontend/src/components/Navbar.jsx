@@ -3,12 +3,10 @@ import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
 import { SITE, TABS } from "../data/site.js";
 
 const ICONS = { Github, Linkedin, Mail };
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export default function Navbar({ active, onNavigate }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [logoClicks, setLogoClicks] = useState(0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -21,43 +19,18 @@ export default function Navbar({ active, onNavigate }) {
     onNavigate(id);
   };
 
-  const handleLogoClick = async () => {
-    const nextClicks = logoClicks + 1;
-    setLogoClicks(nextClicks);
-
-    if (nextClicks !== 3) return;
-
-    const password = window.prompt("Private access password:");
-    setLogoClicks(0);
-    if (!password) return;
-
-    try {
-      const response = await fetch(`${API_URL}/messages/access`, {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clicks: nextClicks, password }),
-      });
-      if (!response.ok) return;
-      window.location.assign(`${API_URL}/messages`);
-    } catch (_error) {}
-  };
-
   return (
     <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <div className="flex items-center">
-          <button
-            type="button"
-            onClick={handleLogoClick}
+          <div
             className="mono px-4 py-2.5 font-semibold text-sm"
-            style={{ color: "var(--text)", borderRight: "1px solid var(--border)", background: "transparent", borderTop: 0, borderBottom: 0, borderLeft: 0, cursor: "pointer" }}
-            aria-label="Portfolio home"
+            style={{ color: "var(--text)", borderRight: "1px solid var(--border)" }}
           >
             <span style={{ color: "var(--accent)" }}>&lt;</span>
             {SITE.name}
             <span style={{ color: "var(--accent)" }}>/&gt;</span>
-          </button>
+          </div>
           <div className="hidden md:flex">
             {TABS.map((t) => (
               <button
