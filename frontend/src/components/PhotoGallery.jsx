@@ -1,5 +1,5 @@
-import React from "react";
-import { Camera, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Camera, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 
 const PHOTO_SLOTS = [
@@ -9,6 +9,19 @@ const PHOTO_SLOTS = [
 ];
 
 export default function PhotoGallery() {
+  const [activePhoto, setActivePhoto] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActivePhoto((current) => (current + 1) % PHOTO_SLOTS.length);
+    }, 3000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const showPhoto = (index) => {
+    setActivePhoto((index + PHOTO_SLOTS.length) % PHOTO_SLOTS.length);
+  };
+
   return (
     <section className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t" style={{ borderColor: "var(--border)" }}>
       <Reveal>
@@ -21,22 +34,46 @@ export default function PhotoGallery() {
         </p>
       </Reveal>
 
-      <div className="photo-grid mt-10">
-        {PHOTO_SLOTS.map((slot, index) => (
-          <Reveal key={slot.label} delay={index * 100}>
-            <div className="photo-placeholder" style={{ "--photo-accent": slot.accent }}>
-              <div className="photo-scan" />
-              <div className="photo-placeholder-content">
-                <Sparkles size={22} />
-                <span className="mono">{slot.label}</span>
-                <strong>{slot.title}</strong>
-                <small>photo upcoming</small>
-              </div>
-              <span className="photo-index mono">0{index + 1}</span>
+      <Reveal delay={100}>
+        <div className="photo-carousel mt-10">
+          <div className="photo-viewport">
+            <div className="photo-track" style={{ transform: `translateX(-${activePhoto * 100}%)` }}>
+              {PHOTO_SLOTS.map((slot) => (
+                <div key={slot.label} className="photo-slide">
+                  <div className="photo-placeholder" style={{ "--photo-accent": slot.accent }}>
+                    <div className="photo-scan" />
+                    <div className="photo-placeholder-content">
+                      <Sparkles size={22} />
+                      <span className="mono">{slot.label}</span>
+                      <strong>{slot.title}</strong>
+                      <small>photo upcoming</small>
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </Reveal>
-        ))}
-      </div>
+          </div>
+          <div className="photo-controls">
+            <button type="button" className="photo-arrow" onClick={() => showPhoto(activePhoto - 1)} aria-label="Previous photo">
+              <ChevronLeft size={18} />
+            </button>
+            <div className="photo-dots" aria-label="Photo slides">
+              {PHOTO_SLOTS.map((slot, index) => (
+                <button
+                  key={slot.label}
+                  type="button"
+                  className={`photo-dot ${activePhoto === index ? "active" : ""}`}
+                  onClick={() => showPhoto(index)}
+                  aria-label={`Show ${slot.label}`}
+                />
+              ))}
+            </div>
+            <button type="button" className="photo-arrow" onClick={() => showPhoto(activePhoto + 1)} aria-label="Next photo">
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+      </Reveal>
     </section>
   );
 }
