@@ -14,6 +14,7 @@ export function getSubmissions() {
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
+const MIN_MESSAGE_LENGTH = 120;
 
 router.post("/", (req, res) => {
   const { name, email, message } = req.body || {};
@@ -23,6 +24,9 @@ router.post("/", (req, res) => {
   }
   if (!isValidEmail(email)) {
     return res.status(400).json({ error: "That email address doesn't look right." });
+  }
+  if (String(message).trim().length < MIN_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: `Message must be at least ${MIN_MESSAGE_LENGTH} characters.` });
   }
 
   const submission = {

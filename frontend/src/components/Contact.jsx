@@ -6,6 +6,7 @@ import Reveal from "./Reveal.jsx";
 const ICONS = { Github, Linkedin, Mail };
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
 const RESET_AFTER_MS = 60 * 1000;
+const MIN_MESSAGE_LENGTH = 120;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
@@ -20,6 +21,10 @@ export default function Contact() {
 
     if (!formState.name || !formState.email || !formState.message) {
       setError("Please fill in every field.");
+      return;
+    }
+    if (formState.message.trim().length < MIN_MESSAGE_LENGTH) {
+      setError(`Message must be at least ${MIN_MESSAGE_LENGTH} characters.`);
       return;
     }
 
@@ -96,6 +101,7 @@ export default function Contact() {
                 <textarea
                   className="field-input"
                   rows={5}
+                  minLength={MIN_MESSAGE_LENGTH}
                   placeholder="Tell me about your project..."
                   value={formState.message}
                   onChange={handleChange("message")}

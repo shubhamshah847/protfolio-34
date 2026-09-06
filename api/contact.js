@@ -4,6 +4,7 @@ import { messagesCollection } from "./lib/mongo.js";
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
+const MIN_MESSAGE_LENGTH = 120;
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
@@ -24,6 +25,9 @@ export default async function handler(req, res) {
 
   if (!trimmedName || !trimmedEmail || !trimmedMessage) {
     return res.status(400).json({ error: "name, email and message are all required." });
+  }
+  if (trimmedMessage.length < MIN_MESSAGE_LENGTH) {
+    return res.status(400).json({ error: `Message must be at least ${MIN_MESSAGE_LENGTH} characters.` });
   }
 
   if (!isValidEmail(trimmedEmail)) {
