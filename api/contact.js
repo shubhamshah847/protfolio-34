@@ -1,6 +1,9 @@
 import emailService from "./service/email.service.js";
 import { messagesCollection } from "./lib/mongo.js";
 
+const recentSubmissions = new Map();
+const COOLDOWN_MS = 60 * 1000;
+
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -19,6 +22,11 @@ export default async function handler(req, res) {
   }
 
   const { name, email, message } = req.body || {};
+  const requester = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket?.remoteAddress || "unknown";
+  const lastSubmission = recentSubmissions.get(requester) || 0;
+  if (Date.now() - lastSubmission < COOLDOWN_MS) {
+    return res.status(429).json({ error: "Please wait one minute before sending another message." });
+  }
   const trimmedName = String(name || "").trim();
   const trimmedEmail = String(email || "").trim();
   const trimmedMessage = String(message || "").trim();
@@ -44,6 +52,7 @@ export default async function handler(req, res) {
 
   const messages = await messagesCollection();
   await messages.insertOne(submission);
+  recentSubmissions.set(requester, Date.now());
 
   try {
     await emailService.sendEmail(trimmedEmail, trimmedName);

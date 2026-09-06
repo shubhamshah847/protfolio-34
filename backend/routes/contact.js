@@ -1,6 +1,8 @@
 import { Router } from "express";
 
 const router = Router();
+const recentSubmissions = new Map();
+const COOLDOWN_MS = 60 * 1000;
 
 // In-memory store just so you can see submissions land somewhere
 // while you're developing. Swap this for a database or an email
@@ -18,6 +20,11 @@ const MIN_MESSAGE_LENGTH = 20;
 
 router.post("/", (req, res) => {
   const { name, email, message } = req.body || {};
+  const requester = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
+  const lastSubmission = recentSubmissions.get(requester) || 0;
+  if (Date.now() - lastSubmission < COOLDOWN_MS) {
+    return res.status(429).json({ error: "Please wait one minute before sending another message." });
+  }
 
   if (!name || !email || !message) {
     return res.status(400).json({ error: "name, email and message are all required." });
@@ -37,6 +44,7 @@ router.post("/", (req, res) => {
   };
 
   submissions.push(submission);
+  recentSubmissions.set(requester, Date.now());
   console.log("New contact form submission:", submission);
 
   // TODO: hook this up to a real email service (Resend, SendGrid, Nodemailer + SMTP)

@@ -7,17 +7,36 @@ const ICONS = { Github, Linkedin, Mail };
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
 const RESET_AFTER_MS = 60 * 1000;
 const MIN_MESSAGE_LENGTH = 20;
+const COOLDOWN_MS = 60 * 1000;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
   const [error, setError] = useState("");
+  const [cooldownUntil, setCooldownUntil] = useState(() => Number(window.localStorage.getItem("contact_cooldown_until") || 0));
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+
+  React.useEffect(() => {
+    const updateCooldown = () => {
+      const remaining = Math.max(0, cooldownUntil - Date.now());
+      setCooldownLeft(Math.ceil(remaining / 1000));
+      if (remaining === 0) window.localStorage.removeItem("contact_cooldown_until");
+    };
+    updateCooldown();
+    const timer = window.setInterval(updateCooldown, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownUntil]);
 
   const handleChange = (field) => (e) => setFormState({ ...formState, [field]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+
+    if (cooldownUntil > Date.now()) {
+      setError(`Please wait ${Math.ceil((cooldownUntil - Date.now()) / 1000)} seconds before sending again.`);
+      return;
+    }
 
     if (!formState.name || !formState.email || !formState.message) {
       setError("Please fill in every field.");
@@ -41,6 +60,9 @@ export default function Contact() {
         throw new Error(data.error || "Request failed");
       }
       setStatus("sent");
+      const nextCooldown = Date.now() + COOLDOWN_MS;
+      window.localStorage.setItem("contact_cooldown_until", String(nextCooldown));
+      setCooldownUntil(nextCooldown);
       window.setTimeout(() => {
         setFormState({ name: "", email: "", message: "" });
         setStatus("idle");
@@ -108,8 +130,8 @@ export default function Contact() {
                 />
               </div>
               {error && <span className="form-error mono">{error}</span>}
-              <button type="submit" className="btn-primary self-start" disabled={status === "sending"}>
-                {status === "sending" ? "Sending..." : "Send message"} <Send size={15} />
+              <button type="submit" className="btn-primary self-start" disabled={status === "sending" || cooldownLeft > 0}>
+                {status === "sending" ? "Sending..." : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "Send message"} <Send size={15} />
               </button>
             </form>
           )}
