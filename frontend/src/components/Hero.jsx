@@ -25,9 +25,6 @@ export default function Hero({ onNavigate }) {
           <button className="btn-primary" onClick={() => onNavigate("projects")}>
             View Projects <ArrowUpRight size={16} />
           </button>
-          <a className="btn-ghost" href={SITE.resumeUrl} download="Shubham-Shah-Resume.html">
-            Download Résumé
-          </a>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-8 mono" style={{ color: "var(--text-muted)", fontSize: "13px" }}>
           <span className="flex items-center gap-2">

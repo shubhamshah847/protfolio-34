@@ -9,7 +9,6 @@ export const SITE = {
   tagline:
     "I turn ideas into real projects — from student management systems to hackathon builds that mix hardware, software, and a bit of AI.",
   email: "shubhamshah.business05@gmail.com",
-  resumeUrl: "/resume.html",
   socials: [
     { label: "GitHub", href: "https://github.com/shubhamshah847", icon: "Github" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/shubham-shah-631160401/", icon: "Linkedin" },
@@ -58,20 +57,20 @@ export const SITE = {
       accent: "teal",
     },
     {
-      name: "ai-agent-toolkit",
-      title: "AI Agent Playground",
+      name: "upcoming",
+      title: "upcoming",
       description:
-        "A small toolkit for experimenting with AI agents and APIs — chaining tool calls, testing prompts, and building simple intelligent workflows.",
+        "upcoming",
       tags: ["Node.js", "APIs", "Generative AI"],
       github: "#",
       live: "#",
       accent: "gold",
     },
     {
-      name: "task-tracker",
-      title: "Full-Stack Task Tracker",
+      name: "E-Commerce with GEN_AI",
+      title: "currently working",
       description:
-        "A clean task management app with authentication, drag-and-drop boards, and a REST API backend for persistence.",
+        "A full stack project e - commerce with gen ai.",
       tags: ["React", "Express", "MongoDB"],
       github: "#",
       live: "#",
