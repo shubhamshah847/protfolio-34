@@ -107,9 +107,7 @@ async function sendEmail(userEmail,name) {
                 color:#374151;
                 font-size:15px;
                 line-height:1.7;
-              ">
-                Dear <strong>{{name}}</strong>,
-              </p>
+              >
 
 
               <p style="
@@ -149,28 +147,11 @@ async function sendEmail(userEmail,name) {
                       font-size:12px;
                       font-weight:600;
                       text-transform:uppercase;
-                    ">
-                      Contact Details
-                    </p>
-
-
-                    <p style="
-                      margin:0 0 10px;
-                      color:#374151;
-                      font-size:14px;
-                    ">
-                      <strong>Name:</strong>
-                      {{name}}
-                    </p>
-
-
-                    <p style="
+                  <p style="
                       margin:0;
                       color:#374151;
                       font-size:14px;
                     ">
-                      <strong>Email:</strong>
-                      {{userEmail}}
                     </p>
 
                   </td>
