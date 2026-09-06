@@ -6,7 +6,7 @@ import Reveal from "./Reveal.jsx";
 const ICONS = { Github, Linkedin, Mail };
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
 const RESET_AFTER_MS = 60 * 1000;
-const MIN_MESSAGE_LENGTH = 10;
+const MIN_MESSAGE_LENGTH = 20;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
