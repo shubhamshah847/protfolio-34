@@ -484,6 +484,182 @@ body {
   margin-top: -4px;
 }
 
+.messages-page {
+  min-height: 100vh;
+  padding: 34px 20px 70px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(239, 68, 68, 0.16), transparent 30%),
+    #090909;
+  color: var(--text);
+}
+.messages-shell {
+  width: min(960px, 100%);
+  margin: 0 auto;
+}
+.messages-back,
+.messages-refresh,
+.message-reply,
+.message-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.messages-back:hover,
+.message-reply:hover {
+  color: var(--accent-blue);
+}
+.messages-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 56px;
+}
+.messages-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.messages-header p {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+}
+.title-mark {
+  color: var(--accent);
+}
+.messages-refresh {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #111;
+  cursor: pointer;
+}
+.messages-refresh:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.message-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 38px 0 22px;
+}
+.message-stat,
+.message-card,
+.messages-state {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(18, 12, 13, 0.88);
+}
+.message-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  padding: 16px;
+  color: var(--accent-blue);
+}
+.message-stat strong {
+  color: var(--text);
+  font-size: 20px;
+}
+.message-stat span {
+  grid-column: 2;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.message-list {
+  display: grid;
+  gap: 14px;
+}
+.message-card {
+  padding: 20px;
+  box-shadow: var(--shadow-soft);
+}
+.message-card-top,
+.message-actions,
+.message-person {
+  display: flex;
+  align-items: center;
+}
+.message-card-top,
+.message-actions {
+  justify-content: space-between;
+  gap: 14px;
+}
+.message-number {
+  color: var(--accent);
+  font: 12px "JetBrains Mono", monospace;
+}
+.message-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+.message-person {
+  gap: 12px;
+  margin-top: 22px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: #240f11;
+}
+.message-person h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.message-person a {
+  color: var(--accent-blue);
+  font-size: 13px;
+}
+.message-copy {
+  margin: 20px 0;
+  padding: 16px;
+  border-left: 3px solid var(--accent);
+  background: #0d0b0b;
+  color: #f4e2e2;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message-actions {
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+.message-delete {
+  border: 0;
+  background: transparent;
+  color: #fda4af;
+  cursor: pointer;
+}
+.messages-state {
+  padding: 34px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.messages-state h2 {
+  color: var(--text);
+}
+.messages-error {
+  border-color: #7f1d1d;
+  color: #fca5a5;
+}
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .goal-banner {
   border: 1px dashed var(--accent);
   border-radius: 10px;
@@ -510,6 +686,15 @@ body {
 
   .goal-banner {
     flex-direction: column;
+  }
+
+  .messages-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .message-stats {
+    grid-template-columns: 1fr;
   }
 
   h1, h2, h3, p, a, span, button {
