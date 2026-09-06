@@ -19,29 +19,34 @@ function getPageOptions(query = {}) {
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
-    const { page, limit } = getPageOptions(req.query);
-    const skip = (page - 1) * limit;
-    const messages = await messagesCollection();
-    const total = await messages.countDocuments();
-    const data = await messages
-      .find({}, { projection: { _id: 0 } })
-      .sort({ receivedAt: -1 })
-      .skip(skip)
-      .limit(limit)
-      .toArray();
+    try {
+      const { page, limit } = getPageOptions(req.query);
+      const skip = (page - 1) * limit;
+      const messages = await messagesCollection();
+      const total = await messages.countDocuments();
+      const data = await messages
+        .find({}, { projection: { _id: 0 } })
+        .sort({ receivedAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .toArray();
 
-    return res.status(200).json({
-      ok: true,
-      data,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages: Math.ceil(total / limit),
-        hasNextPage: skip + data.length < total,
-        hasPreviousPage: page > 1,
-      },
-    });
+      return res.status(200).json({
+        ok: true,
+        data,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.ceil(total / limit),
+          hasNextPage: skip + data.length < total,
+          hasPreviousPage: page > 1,
+        },
+      });
+    } catch (error) {
+      console.error("Mongo messages read failed:", error.message);
+      return res.status(503).json({ ok: false, error: "Messages are temporarily unavailable." });
+    }
   }
 
   if (req.method === "POST") {
