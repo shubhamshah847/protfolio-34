@@ -14,7 +14,7 @@ export function getSubmissions() {
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
-const MIN_MESSAGE_LENGTH = 120;
+const MIN_MESSAGE_LENGTH = 10;
 
 router.post("/", (req, res) => {
   const { name, email, message } = req.body || {};

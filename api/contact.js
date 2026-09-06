@@ -4,7 +4,7 @@ import { messagesCollection } from "./lib/mongo.js";
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
-const MIN_MESSAGE_LENGTH = 120;
+const MIN_MESSAGE_LENGTH = 10;
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
