@@ -5,6 +5,7 @@ import Reveal from "./Reveal.jsx";
 
 const ICONS = { Github, Linkedin, Mail };
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
+const RESET_AFTER_MS = 60 * 1000;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
@@ -35,6 +36,10 @@ export default function Contact() {
         throw new Error(data.error || "Request failed");
       }
       setStatus("sent");
+      window.setTimeout(() => {
+        setFormState({ name: "", email: "", message: "" });
+        setStatus("idle");
+      }, RESET_AFTER_MS);
     } catch (err) {
       setStatus("error");
       setError(err.message || "Couldn't send the message. Please try again.");
