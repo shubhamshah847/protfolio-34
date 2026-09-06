@@ -3,17 +3,17 @@
 @tailwind utilities;
 
 :root {
-  --bg: #090b16;
-  --bg-2: #121a2d;
-  --bg-panel: rgba(17, 24, 39, 0.8);
-  --bg-panel-alt: rgba(15, 23, 42, 0.9);
-  --border: rgba(148, 163, 184, 0.2);
-  --text: #edf3ff;
-  --text-muted: #afbdd5;
-  --accent: #8b5cf6;
-  --accent-blue: #5eead4;
-  --accent-pink: #f472b6;
-  --accent-green: #7dd3fc;
+  --bg: #090909;
+  --bg-2: #191011;
+  --bg-panel: rgba(24, 16, 17, 0.86);
+  --bg-panel-alt: rgba(12, 12, 12, 0.94);
+  --border: rgba(248, 113, 113, 0.24);
+  --text: #fff7f5;
+  --text-muted: #c9adae;
+  --accent: #ef4444;
+  --accent-blue: #fca5a5;
+  --accent-pink: #fb7185;
+  --accent-green: #fbbf24;
   --accent-warm: #f59e0b;
   --shadow-soft: 0 24px 60px rgba(11, 16, 32, 0.42);
 }
@@ -32,9 +32,9 @@ html, body, #root {
 
 body {
   background:
-    radial-gradient(circle at top left, rgba(139, 92, 246, 0.22), transparent 28%),
-    radial-gradient(circle at bottom right, rgba(94, 234, 212, 0.2), transparent 26%),
-    linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 40%, #101827 100%);
+    radial-gradient(circle at top left, rgba(239, 68, 68, 0.2), transparent 28%),
+    radial-gradient(circle at bottom right, rgba(245, 158, 11, 0.14), transparent 26%),
+    linear-gradient(135deg, var(--bg) 0%, var(--bg-2) 40%, #160f10 100%);
   color: var(--text);
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   margin: 0;
@@ -68,7 +68,7 @@ body {
   right: -10%;
   width: 520px;
   height: 520px;
-  background: radial-gradient(circle, rgba(255, 138, 101, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.15) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }
@@ -78,7 +78,7 @@ body {
   left: -10%;
   width: 460px;
   height: 460px;
-  background: radial-gradient(circle, rgba(110, 198, 202, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.09) 0%, transparent 70%);
   pointer-events: none;
   z-index: 0;
 }

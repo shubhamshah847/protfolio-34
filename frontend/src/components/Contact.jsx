@@ -4,7 +4,7 @@ import { SITE } from "../data/site.js";
 import Reveal from "./Reveal.jsx";
 
 const ICONS = { Github, Linkedin, Mail };
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
@@ -30,11 +30,14 @@ export default function Contact() {
         body: JSON.stringify(formState),
       });
 
-      if (!res.ok) throw new Error("Request failed");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Request failed");
+      }
       setStatus("sent");
     } catch (err) {
       setStatus("error");
-      setError("Couldn't reach the server. Is the backend running?");
+      setError(err.message || "Couldn't send the message. Please try again.");
     }
   };
 
