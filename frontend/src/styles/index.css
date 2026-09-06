@@ -317,10 +317,10 @@ body {
   border: 1px solid var(--border);
   border-radius: 16px;
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--photo-accent) 20%, transparent), transparent 58%),
+    linear-gradient(135deg, color-mix(in srgb, var(--photo-accent) 30%, transparent), transparent 58%),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 12px),
     #050505;
-  box-shadow: var(--shadow-soft);
+  box-shadow: inset 0 0 34px color-mix(in srgb, var(--photo-accent) 18%, transparent), var(--shadow-soft);
   transition: transform 0.3s ease, border-color 0.3s ease;
 }
 .photo-placeholder:hover {
@@ -329,12 +329,15 @@ body {
 }
 .photo-scan {
   position: absolute;
-  inset: 0 auto 0 -45%;
-  width: 45%;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--photo-accent) 32%, transparent), transparent);
-  animation: photo-scan 4.5s ease-in-out infinite;
+  inset: 0 auto 0 -55%;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--photo-accent) 72%, transparent), transparent);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--photo-accent) 48%, transparent);
+  animation: photo-scan 3.2s linear infinite;
   pointer-events: none;
 }
+.photo-grid > *:nth-child(2) .photo-scan { animation-delay: 0.7s; }
+.photo-grid > *:nth-child(3) .photo-scan { animation-delay: 1.4s; }
 .photo-placeholder-content {
   position: relative;
   z-index: 1;
@@ -370,9 +373,9 @@ body {
   font-size: 11px;
 }
 @keyframes photo-scan {
-  0%, 20% { transform: translateX(0); opacity: 0; }
-  45% { opacity: 1; }
-  80%, 100% { transform: translateX(330%); opacity: 0; }
+  0%, 8% { transform: translateX(0); opacity: 0; }
+  22% { opacity: 1; }
+  92%, 100% { transform: translateX(285%); opacity: 0; }
 }
 
 .terminal-block {
