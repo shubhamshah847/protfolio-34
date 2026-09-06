@@ -41,7 +41,7 @@ export default function Messages() {
     if (!window.confirm("Delete this message permanently?")) return;
 
     try {
-      const response = await fetch(`${API_URL}/api/message/${messageId}`, { method: "DELETE" });
+      const response = await fetch(`${API_URL}/api/message/${encodeURIComponent(messageId)}`, { method: "DELETE" });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw new Error(result.error || "Could not delete message.");
       setMessages((currentMessages) => currentMessages.filter((message) => message.id !== messageId));

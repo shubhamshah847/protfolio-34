@@ -75,15 +75,20 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "DELETE") {
-    const messageId = req.query?.id || req.url.split("/").filter(Boolean).pop();
-    const messages = await messagesCollection();
-    const result = await messages.deleteOne({ id: messageId });
+    try {
+      const messageId = req.query?.id || req.url.split("/").filter(Boolean).pop();
+      const messages = await messagesCollection();
+      const result = await messages.deleteOne({ id: messageId });
 
-    if (result.deletedCount === 0) {
-      return res.status(404).json({ error: "Message not found." });
+      if (result.deletedCount === 0) {
+        return res.status(404).json({ error: "Message not found." });
+      }
+
+      return res.status(200).json({ ok: true, message: "Message deleted." });
+    } catch (error) {
+      console.error("Mongo message delete failed:", error.message);
+      return res.status(503).json({ ok: false, error: "Message deletion is temporarily unavailable." });
     }
-
-    return res.status(200).json({ ok: true, message: "Message deleted." });
   }
 
   res.setHeader("Allow", "GET, POST, DELETE");
