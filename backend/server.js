@@ -1,7 +1,9 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import contactRouter, { getSubmissions } from "./routes/contact.js";
+import contactRouter from "./routes/contact.js";
+import messageRouter from "./routes/message.js";
+import projectsRouter from "./routes/projects.js";
 
 dotenv.config();
 
@@ -17,11 +19,9 @@ app.get("/", (_req, res) => {
   res.json({ status: "ok", service: "shubham-portfolio-backend" });
 });
 
-app.get("/messages", (_req, res) => {
-  return res.json({ count: getSubmissions().length, submissions: getSubmissions() });
-});
-
 app.use("/api/contact", contactRouter);
+app.use("/api/message", messageRouter);
+app.use("/api/projects", projectsRouter);
 
 // Basic 404 + error handling
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));

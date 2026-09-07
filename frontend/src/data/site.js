@@ -87,8 +87,8 @@ export const SITE = {
 };
 
 export const TABS = [
-  { id: "about", label: "about.js", dot: "#6EC6CA" },
-  { id: "projects", label: "projects.js", dot: "#FF8A65" },
-  { id: "skills", label: "skills.js", dot: "#8BD3A0" },
-  { id: "contact", label: "contact.js", dot: "#FFD166" },
+  { id: "about", label: "About", dot: "#6EC6CA" },
+  { id: "projects", label: "Projects", dot: "#FF8A65" },
+  { id: "skills", label: "Skills", dot: "#8BD3A0" },
+  { id: "contact", label: "Contact", dot: "#FFD166" },
 ];

@@ -30,22 +30,18 @@ export default function About() {
           </div>
         </Reveal>
         <Reveal delay={100}>
-          <div className="terminal-block">
-            <span className="code-line tok-com">$ whoami --verbose</span>
+          <div className="about-details">
             {SITE.facts.map((f) => (
-              <span className="code-line" key={f.k}>
-                <span className="tok-prop">{f.k}:</span> <span className="tok-str">{f.v}</span>
-              </span>
+              <div className="about-detail" key={f.k}>
+                <span>{f.k}</span>
+                <strong>{f.v}</strong>
+              </div>
             ))}
-            <span className="code-line tok-com" style={{ marginTop: 12 }}>
-              // currently learning
-            </span>
-            <div className="mt-2">
-              {SITE.learning.map((item) => (
-                <span key={item} className="skill-pill" style={{ display: "block", marginBottom: 6 }}>
-                  {item}
-                </span>
-              ))}
+            <div className="about-learning">
+              <span>Currently learning</span>
+              <div className="flex flex-wrap gap-2 mt-3">
+                {SITE.learning.map((item) => <span key={item} className="skill-pill">{item}</span>)}
+              </div>
             </div>
           </div>
         </Reveal>

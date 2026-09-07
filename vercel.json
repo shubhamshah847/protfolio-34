@@ -2,7 +2,9 @@
   "buildCommand": "npm install --prefix frontend && npm run build --prefix frontend",
   "outputDirectory": "frontend/dist",
   "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
     { "source": "/messages", "destination": "/index.html" },
+    { "source": "/api/projects", "destination": "/api/projects.js" },
     { "source": "/shubham/message/:path*", "destination": "/api/shubham/message/:path*" },
     { "source": "/shubham/message", "destination": "/api/shubham/message" }
   ]

@@ -31,18 +31,11 @@ npm run dev                 # http://localhost:3000
 The backend exposes a single route:
 
 - `POST /api/contact` — accepts `{ name, email, message }`, validates it,
-  logs it, and stores it in memory. `GET /api/contact` lets you see what's
-  come in while developing.
+  and stores it in MongoDB. Messages are managed from the protected `/admin`
+  dashboard.
 
-Right now submissions are just logged to the console + kept in memory —
-nothing is emailed yet. To actually get notified when someone submits the
-form, wire up an email service inside `backend/routes/contact.js`:
-
-- **Resend** or **SendGrid** — simplest, a few lines with their SDK
-- **Nodemailer + SMTP** — works with Gmail (app password), Mailtrap, etc.
-
-The `.env.example` in `backend/` has commented-out SMTP variables ready
-to fill in once you pick one.
+No email is sent when a visitor submits the form. Set `ADMIN_EMAIL` and
+`ADMIN_SECRET_CODE` in `backend/.env` to protect the admin dashboard.
 
 ## Running both together
 

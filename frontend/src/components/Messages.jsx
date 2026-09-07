@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { ArrowLeft, CalendarDays, Mail, MessageCircle, RefreshCw, Trash2, UserRound } from "lucide-react";
+import AdminProjects from "./AdminProjects.jsx";
 
 const configuredApiUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
-const API_URL = import.meta.env.PROD && /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?$/i.test(configuredApiUrl)
-  ? ""
-  : configuredApiUrl;
+const API_URL = configuredApiUrl || (import.meta.env.DEV ? "http://localhost:5000" : "");
 
 function formatDate(value) {
   if (!value) return "Unknown date";
@@ -15,18 +14,32 @@ function formatDate(value) {
 }
 
 export default function Messages() {
+  const [credentials, setCredentials] = useState(() => {
+    try { return JSON.parse(window.sessionStorage.getItem("portfolio_admin") || "null"); } catch { return null; }
+  });
+  const [loginForm, setLoginForm] = useState({ email: "", code: "" });
   const [messages, setMessages] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
+
+  const authHeaders = credentials ? {
+    "x-admin-email": credentials.email,
+    "x-admin-code": credentials.code,
+  } : {};
 
   const loadMessages = async () => {
     setStatus("loading");
     setError("");
 
     try {
-      const response = await fetch(`${API_URL}/api/message?limit=50`);
+      const response = await fetch(`${API_URL}/api/message?limit=50`, { headers: authHeaders });
       const result = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        window.sessionStorage.removeItem("portfolio_admin");
+        setCredentials(null);
+        return;
+      }
       if (!response.ok || !result.ok) throw new Error(result.error || "Could not load messages.");
       setMessages(Array.isArray(result.data) ? result.data : []);
       setPagination(result.pagination || null);
@@ -37,11 +50,41 @@ export default function Messages() {
     }
   };
 
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError("");
+    const nextCredentials = { email: loginForm.email.trim(), code: loginForm.code };
+    try {
+      const response = await fetch(`${API_URL}/api/message?limit=50`, {
+        headers: { "x-admin-email": nextCredentials.email, "x-admin-code": nextCredentials.code },
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.ok) throw new Error(result.error || "Admin access denied.");
+      window.sessionStorage.setItem("portfolio_admin", JSON.stringify(nextCredentials));
+      setCredentials(nextCredentials);
+      setMessages(Array.isArray(result.data) ? result.data : []);
+      setPagination(result.pagination || null);
+      setStatus("ready");
+    } catch (requestError) {
+      setError(requestError.message || "Admin access denied.");
+    }
+  };
+
+  const handleLogout = () => {
+    window.sessionStorage.removeItem("portfolio_admin");
+    setCredentials(null);
+    setMessages([]);
+    setStatus("loading");
+  };
+
   const deleteMessage = async (messageId) => {
     if (!window.confirm("Delete this message permanently?")) return;
 
     try {
-      const response = await fetch(`${API_URL}/api/message/${encodeURIComponent(messageId)}`, { method: "DELETE" });
+      const response = await fetch(`${API_URL}/api/message/${encodeURIComponent(messageId)}`, {
+        method: "DELETE",
+        headers: authHeaders,
+      });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) throw new Error(result.error || "Could not delete message.");
       setMessages((currentMessages) => currentMessages.filter((message) => message.id !== messageId));
@@ -55,19 +98,41 @@ export default function Messages() {
   };
 
   useEffect(() => {
-    loadMessages();
-  }, []);
+    if (credentials) loadMessages();
+  }, [credentials]);
+
+  if (!credentials) {
+    return (
+      <main className="messages-page admin-login-page">
+        <div className="admin-login">
+          <a className="messages-back" href="/"><ArrowLeft size={16} /> Back to portfolio</a>
+          <p className="admin-eyebrow">Private workspace</p>
+          <h1>Admin access<span className="title-mark">.</span></h1>
+          <p className="admin-intro">Sign in to view and manage messages saved from your portfolio.</p>
+          <form className="admin-login-form" onSubmit={handleLogin}>
+            <label className="field-label">Admin email</label>
+            <input className="field-input" type="email" required value={loginForm.email} onChange={(event) => setLoginForm({ ...loginForm, email: event.target.value })} />
+            <label className="field-label">Secret code</label>
+            <input className="field-input" type="password" required value={loginForm.code} onChange={(event) => setLoginForm({ ...loginForm, code: event.target.value })} />
+            {error && <span className="form-error">{error}</span>}
+            <button className="btn-primary" type="submit">Open inbox</button>
+          </form>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="messages-page">
       <div className="messages-shell">
-        <a className="messages-back" href="/">
-          <ArrowLeft size={16} /> Back to portfolio
-        </a>
+        <div className="admin-topbar">
+          <a className="messages-back" href="/"><ArrowLeft size={16} /> Back to portfolio</a>
+          <button className="messages-refresh" type="button" onClick={handleLogout}>Sign out</button>
+        </div>
 
         <header className="messages-header">
           <div>
-            <div className="section-label mono"><span className="tab-dot" style={{ background: "var(--accent-blue)" }} /> inbox / messages</div>
+            <div className="section-label"><span className="tab-dot" style={{ background: "var(--accent-blue)" }} /> Admin inbox</div>
             <h1>People who reached out<span className="title-mark">.</span></h1>
             <p>Recent conversations from your portfolio contact form.</p>
           </div>
@@ -110,6 +175,8 @@ export default function Messages() {
             ))}
           </section>
         )}
+
+        <AdminProjects credentials={credentials} />
       </div>
     </main>
   );

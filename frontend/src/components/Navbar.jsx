@@ -27,9 +27,7 @@ export default function Navbar({ active, onNavigate }) {
             className="mono px-4 py-2.5 font-semibold text-sm"
             style={{ color: "var(--text)", borderRight: "1px solid var(--border)" }}
           >
-            <span style={{ color: "var(--accent)" }}>&lt;</span>
             {SITE.name}
-            <span style={{ color: "var(--accent)" }}>/&gt;</span>
           </div>
           <div className="hidden md:flex">
             {TABS.map((t) => (
@@ -47,6 +45,9 @@ export default function Navbar({ active, onNavigate }) {
         </div>
 
         <div className="hidden md:flex items-center gap-4 pr-5">
+          <span className="nav-status mono">
+            <span className="nav-status-dot" /> available
+          </span>
           {SITE.socials.map((s) => {
             const Icon = ICONS[s.icon];
             return (

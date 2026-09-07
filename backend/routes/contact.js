@@ -1,24 +1,16 @@
 import { Router } from "express";
+import { messagesCollection } from "../lib/mongo.js";
 
 const router = Router();
 const recentSubmissions = new Map();
 const COOLDOWN_MS = 60 * 1000;
-
-// In-memory store just so you can see submissions land somewhere
-// while you're developing. Swap this for a database or an email
-// service (see README) whenever you're ready to go live.
-const submissions = [];
-
-export function getSubmissions() {
-  return submissions;
-}
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 const MIN_MESSAGE_LENGTH = 20;
 
-router.post("/", (req, res) => {
+router.post("/", async (req, res) => {
   const { name, email, message } = req.body || {};
   const requester = req.headers["x-forwarded-for"]?.split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
   const lastSubmission = recentSubmissions.get(requester) || 0;
@@ -43,14 +35,11 @@ router.post("/", (req, res) => {
     receivedAt: new Date().toISOString(),
   };
 
-  submissions.push(submission);
+  const messages = await messagesCollection();
+  await messages.insertOne({ id: String(Date.now()), ...submission });
   recentSubmissions.set(requester, Date.now());
-  console.log("New contact form submission:", submission);
 
-  // TODO: hook this up to a real email service (Resend, SendGrid, Nodemailer + SMTP)
-  // to actually notify yourself. For now it's just logged + stored in memory.
-
-  return res.status(200).json({ ok: true, message: "Message received." });
+  return res.status(200).json({ ok: true, message: "Message saved to the portfolio inbox." });
 });
 
 export default router;

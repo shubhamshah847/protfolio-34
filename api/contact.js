@@ -1,4 +1,3 @@
-import emailService from "./service/email.service.js";
 import { messagesCollection } from "./lib/mongo.js";
 
 const recentSubmissions = new Map();
@@ -10,14 +9,8 @@ function isValidEmail(email) {
 const MIN_MESSAGE_LENGTH = 20;
 
 export default async function handler(req, res) {
-  if (req.method === "GET") {
-    const messages = await messagesCollection();
-    const submissions = await messages.find({}, { projection: { _id: 0 } }).sort({ receivedAt: -1 }).toArray();
-    return res.status(200).json({ count: submissions.length, submissions });
-  }
-
   if (req.method !== "POST") {
-    res.setHeader("Allow", "GET, POST");
+    res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -54,15 +47,5 @@ export default async function handler(req, res) {
   await messages.insertOne(submission);
   recentSubmissions.set(requester, Date.now());
 
-  try {
-    await emailService.sendEmail(trimmedEmail, trimmedName);
-  } catch (error) {
-    return res.status(502).json({
-      ok: false,
-      saved: true,
-      error: "Message saved, but the email notification could not be sent.",
-    });
-  }
-
-  return res.status(200).json({ ok: true, message: "Message received." });
+  return res.status(200).json({ ok: true, message: "Message saved to the portfolio inbox." });
 }

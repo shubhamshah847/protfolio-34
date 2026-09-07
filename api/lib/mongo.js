@@ -7,7 +7,7 @@ const clientOptions = {
 
 let clientPromise = globalThis.__portfolioMongoClient;
 
-export async function messagesCollection() {
+async function getClient() {
   if (!clientPromise) {
     const uri = process.env.MONGO_URI;
     if (!uri) {
@@ -22,6 +22,15 @@ export async function messagesCollection() {
     globalThis.__portfolioMongoClient = clientPromise;
   }
 
-  const client = await clientPromise;
+  return clientPromise;
+}
+
+export async function messagesCollection() {
+  const client = await getClient();
   return client.db(process.env.MONGO_DB_NAME || "shubham").collection("messages");
+}
+
+export async function projectsCollection() {
+  const client = await getClient();
+  return client.db(process.env.MONGO_DB_NAME || "shubham").collection("projects");
 }

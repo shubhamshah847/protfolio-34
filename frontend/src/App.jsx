@@ -14,7 +14,7 @@ import { useActiveSection } from "./hooks/useActiveSection.js";
 const SECTION_IDS = TABS.map((t) => t.id);
 
 export default function App() {
-  if (window.location.pathname === "/messages") {
+  if (window.location.pathname === "/admin" || window.location.pathname === "/messages") {
     return <Messages />;
   }
 
@@ -27,10 +27,6 @@ export default function App() {
 
   return (
     <div className="relative">
-      <div className="bg-grid" />
-      <div className="bg-glow" />
-      <div className="bg-glow-2" />
-
       <Navbar active={active} onNavigate={scrollTo} />
       <Hero onNavigate={scrollTo} />
       <About />

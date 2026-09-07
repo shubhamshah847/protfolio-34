@@ -11,7 +11,7 @@ const COOLDOWN_MS = 60 * 1000;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
   const [cooldownUntil, setCooldownUntil] = useState(() => Number(window.localStorage.getItem("contact_cooldown_until") || 0));
   const [cooldownLeft, setCooldownLeft] = useState(0);
@@ -59,7 +59,7 @@ export default function Contact() {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error || "Request failed");
       }
-      setStatus("sent");
+      setStatus("saved");
       const nextCooldown = Date.now() + COOLDOWN_MS;
       window.localStorage.setItem("contact_cooldown_until", String(nextCooldown));
       setCooldownUntil(nextCooldown);
@@ -69,7 +69,7 @@ export default function Contact() {
       }, RESET_AFTER_MS);
     } catch (err) {
       setStatus("error");
-      setError(err.message || "Couldn't send the message. Please try again.");
+      setError(err.message || "Couldn't save the message. Please try again.");
     }
   };
 
@@ -87,20 +87,15 @@ export default function Contact() {
 
       <div className="grid md:grid-cols-5 gap-10 mt-10">
         <Reveal className="md:col-span-3">
-          {status === "sent" ? (
-            <div className="terminal-block">
-              <span className="code-line tok-com">// message sent</span>
-              <span className="code-line">
-                <span className="tok-kw">status:</span> <span className="tok-str">"200 OK"</span>
-              </span>
-              <span className="code-line" style={{ marginTop: 10, color: "var(--text)" }}>
-                Thanks, {formState.name.split(" ")[0]} — I'll get back to you soon.
-              </span>
+          {status === "saved" ? (
+            <div className="contact-success">
+              <strong>Message saved.</strong>
+              <p>Thanks, {formState.name.split(" ")[0]}. Your note is now in my inbox and I&apos;ll get back to you soon.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-5">
               <div>
-                <label className="field-label">name</label>
+                <label className="field-label">Name</label>
                 <input
                   className="field-input"
                   placeholder="Shubham"
@@ -109,7 +104,7 @@ export default function Contact() {
                 />
               </div>
               <div>
-                <label className="field-label">email</label>
+                <label className="field-label">Email</label>
                 <input
                   className="field-input"
                   type="email"
@@ -119,7 +114,7 @@ export default function Contact() {
                 />
               </div>
               <div>
-                <label className="field-label">message</label>
+                <label className="field-label">Message</label>
                 <textarea
                   className="field-input"
                   rows={5}
@@ -131,26 +126,17 @@ export default function Contact() {
               </div>
               {error && <span className="form-error mono">{error}</span>}
               <button type="submit" className="btn-primary self-start" disabled={status === "sending" || cooldownLeft > 0}>
-                {status === "sending" ? "Sending..." : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "Send message"} <Send size={15} />
+                {status === "sending" ? "Saving..." : cooldownLeft > 0 ? `Wait ${cooldownLeft}s` : "Save message"} <Send size={15} />
               </button>
             </form>
           )}
         </Reveal>
 
         <Reveal delay={100} className="md:col-span-2">
-          <div className="terminal-block h-full">
-            <span className="code-line tok-com">$ cat contact.json</span>
-            <span className="code-line">{"{"}</span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">email:</span> <span className="tok-str">"{SITE.email}"</span>,
-            </span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">location:</span> <span className="tok-str">"{SITE.location}"</span>,
-            </span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">status:</span> <span className="tok-str">"open to offers"</span>
-            </span>
-            <span className="code-line">{"}"}</span>
+          <div className="contact-details h-full">
+            <p className="contact-details-title">Let&apos;s talk</p>
+            <p>{SITE.location}</p>
+            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
             <div className="flex items-center gap-5 mt-6 pt-5 border-t" style={{ borderColor: "var(--border)" }}>
               {SITE.socials.map((s) => {
                 const Icon = ICONS[s.icon];

@@ -1,4 +1,5 @@
 import { messagesCollection } from "./lib/mongo.js";
+import { requireAdmin } from "./lib/admin.js";
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
@@ -19,6 +20,7 @@ function getPageOptions(query = {}) {
 
 export default async function handler(req, res) {
   if (req.method === "GET") {
+    if (!requireAdmin(req, res)) return;
     try {
       const { page, limit } = getPageOptions(req.query);
       const skip = (page - 1) * limit;
@@ -49,32 +51,8 @@ export default async function handler(req, res) {
     }
   }
 
-  if (req.method === "POST") {
-    const { name, email, message } = req.body || {};
-    const trimmedName = String(name || "").trim();
-    const trimmedEmail = String(email || "").trim();
-    const trimmedMessage = String(message || "").trim();
-
-    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-      return res.status(400).json({ error: "name, email and message are all required." });
-    }
-    if (!isValidEmail(trimmedEmail)) {
-      return res.status(400).json({ error: "That email address doesn't look right." });
-    }
-
-    const messages = await messagesCollection();
-    await messages.insertOne({
-      id: String(Date.now()),
-      name: trimmedName,
-      email: trimmedEmail,
-      message: trimmedMessage,
-      receivedAt: new Date().toISOString(),
-    });
-
-    return res.status(200).json({ ok: true, message: "Message received." });
-  }
-
   if (req.method === "DELETE") {
+    if (!requireAdmin(req, res)) return;
     try {
       const messageId = req.query?.id || req.url.split("/").filter(Boolean).pop();
       const messages = await messagesCollection();
@@ -91,6 +69,6 @@ export default async function handler(req, res) {
     }
   }
 
-  res.setHeader("Allow", "GET, POST, DELETE");
+  res.setHeader("Allow", "GET, DELETE");
   return res.status(405).json({ error: "Method not allowed" });
 }

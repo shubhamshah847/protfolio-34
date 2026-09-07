@@ -20,3 +20,9 @@ export async function messagesCollection() {
   const connectedClient = await clientPromise;
   return connectedClient.db(databaseName).collection("messages");
 }
+
+export async function projectsCollection() {
+  if (!clientPromise) await messagesCollection();
+  const connectedClient = await clientPromise;
+  return connectedClient.db(databaseName).collection("projects");
+}

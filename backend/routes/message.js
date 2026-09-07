@@ -1,11 +1,13 @@
 import { Router } from "express";
 import { messagesCollection } from "../lib/mongo.js";
+import { requireAdmin } from "../lib/admin.js";
 
 const router = Router();
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 
 router.get("/", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   const requestedPage = Number.parseInt(req.query.page, 10);
   const requestedLimit = Number.parseInt(req.query.limit, 10);
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -38,6 +40,7 @@ router.get("/", async (req, res) => {
 });
 
 router.delete("/:id", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
   const messages = await messagesCollection();
   const result = await messages.deleteOne({ id: req.params.id });
 

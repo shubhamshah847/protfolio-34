@@ -12,7 +12,8 @@ export default function Hero({ onNavigate }) {
           <Circle size={8} fill="var(--accent-green)" color="var(--accent-green)" />
           open to internships &amp; opportunities
         </div>
-        <h1 className="font-bold" style={{ fontSize: "clamp(2rem, 5vw, 3.2rem)", lineHeight: 1.15 }}>
+        <p className="hero-kicker mono">SHUBHAM SHAH / PORTFOLIO 2026</p>
+        <h1 className="font-bold" style={{ fontSize: "clamp(2.7rem, 7vw, 5.2rem)", lineHeight: 1.03, letterSpacing: "-0.04em" }}>
           <TypedHeadline />
         </h1>
         <p className="mt-3" style={{ fontSize: "1.05rem", color: "var(--accent-blue)", fontWeight: 600 }}>
@@ -24,6 +25,9 @@ export default function Hero({ onNavigate }) {
         <div className="flex flex-wrap gap-3 mt-8">
           <button className="btn-primary" onClick={() => onNavigate("projects")}>
             View Projects <ArrowUpRight size={16} />
+          </button>
+          <button className="btn-ghost" onClick={() => onNavigate("contact")}>
+            Let&apos;s connect <ArrowUpRight size={16} />
           </button>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-8 mono" style={{ color: "var(--text-muted)", fontSize: "13px" }}>
@@ -37,39 +41,11 @@ export default function Hero({ onNavigate }) {
       </div>
 
       <Reveal delay={150}>
-        <div className="editor-window">
-          <div className="editor-titlebar">
-            <span className="dot-sm" style={{ background: "#e8746a" }} />
-            <span className="dot-sm" style={{ background: "#e8c23d" }} />
-            <span className="dot-sm" style={{ background: "#7fc98a" }} />
-            <span className="mono ml-2" style={{ fontSize: "12px", color: "var(--text-muted)" }}>
-              shubham.js
-            </span>
-          </div>
-          <div className="p-6 mono" style={{ fontSize: "13.5px" }}>
-            <span className="code-line">
-              <span className="tok-com">// what I'm building towards</span>
-            </span>
-            <span className="code-line">
-              <span className="tok-kw">const</span> <span className="tok-fn">shubham</span> = {"{"}
-            </span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">role:</span> <span className="tok-str">"CS Student"</span>,
-            </span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">stack:</span> [<span className="tok-str">"React"</span>,{" "}
-              <span className="tok-str">"Node"</span>, <span className="tok-str">"MongoDB"</span>],
-            </span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">exploring:</span> <span className="tok-str">"Generative AI"</span>,
-            </span>
-            <span className="code-line">
-              &nbsp;&nbsp;<span className="tok-prop">hackathons:</span> <span className="tok-fn">true</span>,
-            </span>
-            <span className="code-line">{"}"};</span>
-            <span className="code-line" style={{ marginTop: 10 }}>
-              <span className="tok-kw">export default</span> <span className="tok-fn">shubham</span>;
-            </span>
+        <div className="hero-note">
+          <span className="hero-note-number">01</span>
+          <div>
+            <p className="hero-note-title">Building useful things for the web.</p>
+            <p className="hero-note-copy">Currently learning, experimenting, and looking for the next meaningful problem to solve.</p>
           </div>
         </div>
       </Reveal>
