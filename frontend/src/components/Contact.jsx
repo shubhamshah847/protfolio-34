@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Github, Linkedin, Mail, Send } from "lucide-react";
-import { SITE } from "../data/site.js";
 import Reveal from "./Reveal.jsx";
+import { useSite } from "../context/SiteContext.jsx";
 
 const ICONS = { Github, Linkedin, Mail };
 const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
@@ -10,6 +10,7 @@ const MIN_MESSAGE_LENGTH = 20;
 const COOLDOWN_MS = 60 * 1000;
 
 export default function Contact() {
+  const { site } = useSite();
   const [formState, setFormState] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
@@ -135,11 +136,13 @@ export default function Contact() {
         <Reveal delay={100} className="md:col-span-2">
           <div className="contact-details h-full">
             <p className="contact-details-title">Let&apos;s talk</p>
-            <p>{SITE.location}</p>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <p>{site?.location || "Bengaluru, India"}</p>
+            <a href={`mailto:${site?.email || "shubhamshah.business05@gmail.com"}`}>
+              {site?.email || "shubhamshah.business05@gmail.com"}
+            </a>
             <div className="flex items-center gap-5 mt-6 pt-5 border-t" style={{ borderColor: "var(--border)" }}>
-              {SITE.socials.map((s) => {
-                const Icon = ICONS[s.icon];
+              {(Array.isArray(site?.socials) ? site.socials : []).map((s) => {
+                const Icon = ICONS[s.icon] || Mail;
                 return (
                   <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="icon-btn" aria-label={s.label}>
                     <Icon size={18} />

@@ -265,6 +265,27 @@ export default function Messages({ onNavigateHome }) {
     if (credentials) loadMessages();
   }, [credentials]);
 
+  // Lock session upon unmounting Messages component (leaving /admin)
+  useEffect(() => {
+    return () => {
+      try {
+        window.sessionStorage.removeItem("portfolio_admin");
+      } catch (_) {}
+    };
+  }, []);
+
+  const handleExitAdmin = () => {
+    try {
+      window.sessionStorage.removeItem("portfolio_admin");
+    } catch (_) {}
+    setCredentials(null);
+    if (onNavigateHome) {
+      onNavigateHome();
+    } else {
+      window.location.href = "/";
+    }
+  };
+
   if (!credentials) {
     return (
       <main className="messages-page admin-login-page">
@@ -273,7 +294,7 @@ export default function Messages({ onNavigateHome }) {
             <button
               className="messages-back mono"
               type="button"
-              onClick={onNavigateHome || (() => (window.location.href = "/"))}
+              onClick={handleExitAdmin}
             >
               <ArrowLeft size={16} /> Back to portfolio
             </button>
@@ -294,7 +315,6 @@ export default function Messages({ onNavigateHome }) {
               className="field-input"
               type="email"
               required
-              placeholder="shubham@gmail.com"
               value={loginForm.email}
               onChange={(event) => setLoginForm({ ...loginForm, email: event.target.value })}
             />
@@ -303,7 +323,6 @@ export default function Messages({ onNavigateHome }) {
               className="field-input"
               type="password"
               required
-              placeholder="••••••••"
               value={loginForm.code}
               onChange={(event) => setLoginForm({ ...loginForm, code: event.target.value })}
             />
@@ -326,7 +345,7 @@ export default function Messages({ onNavigateHome }) {
             <button
               className="messages-back mono font-medium"
               type="button"
-              onClick={onNavigateHome || (() => (window.location.href = "/"))}
+              onClick={handleExitAdmin}
             >
               <ArrowLeft size={16} /> View Live Website
             </button>

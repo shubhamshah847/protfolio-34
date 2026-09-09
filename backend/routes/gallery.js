@@ -16,6 +16,7 @@ function normalizeImage(input = {}) {
     title: String(input.title || "Portfolio frame").trim(),
     alt: String(input.alt || input.title || "Portfolio frame").trim(),
     caption: String(input.caption || "").trim(),
+    tag: String(input.tag || "").trim(),
     position: String(input.position || "50% 50%").trim(),
     accent: String(input.accent || "#ef4444").trim(),
     updatedAt: new Date().toISOString(),

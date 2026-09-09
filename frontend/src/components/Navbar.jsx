@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Github, Linkedin, Mail, Menu, Shield, X } from "lucide-react";
+import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
 import { TABS } from "../data/site.js";
 import { useSite } from "../context/SiteContext.jsx";
 
 const ICONS = { Github, Linkedin, Mail };
 
-export default function Navbar({ active, onNavigate, onOpenAdmin }) {
+export default function Navbar({ active, onNavigate }) {
   const { site } = useSite();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -20,11 +20,6 @@ export default function Navbar({ active, onNavigate, onOpenAdmin }) {
   const handleNav = (id) => {
     setMenuOpen(false);
     onNavigate(id);
-  };
-
-  const handleAdmin = () => {
-    setMenuOpen(false);
-    if (onOpenAdmin) onOpenAdmin();
   };
 
   return (
@@ -65,17 +60,6 @@ export default function Navbar({ active, onNavigate, onOpenAdmin }) {
               </a>
             );
           })}
-          {onOpenAdmin && (
-            <button
-              onClick={handleAdmin}
-              className="icon-btn flex items-center gap-1.5 mono text-xs pl-2 border-l"
-              style={{ borderColor: "var(--border)" }}
-              title="Admin Panel"
-            >
-              <Shield size={14} />
-              <span>admin</span>
-            </button>
-          )}
         </div>
 
         <button className="md:hidden p-3 icon-btn" onClick={() => setMenuOpen((o) => !o)} aria-label="Toggle menu">
@@ -96,16 +80,6 @@ export default function Navbar({ active, onNavigate, onOpenAdmin }) {
               {t.label}
             </button>
           ))}
-          {onOpenAdmin && (
-            <button
-              onClick={handleAdmin}
-              className="tab-btn mono w-full text-left justify-start flex items-center gap-2"
-              style={{ borderRight: "none", color: "var(--accent)" }}
-            >
-              <Shield size={14} />
-              Admin Portal
-            </button>
-          )}
           <div className="flex items-center gap-5 px-4 py-4">
             {socials.map((s) => {
               const Icon = ICONS[s.icon] || Mail;
@@ -121,4 +95,3 @@ export default function Navbar({ active, onNavigate, onOpenAdmin }) {
     </nav>
   );
 }
-

@@ -89,29 +89,32 @@ export const SITE = {
 export const DEFAULT_GALLERY = [
   {
     id: "gallery-1",
-    title: "hardworking by design",
-    caption: "backend mode",
-    alt: "backend mode",
+    title: "Full-Stack Dev & Architecture",
+    caption: "cyberpunk dev workstation // backend & cloud mode",
+    alt: "Developer workstation with red neon accent lighting and code",
     accent: "#ef4444",
-    src: "",
+    tag: "01 // ARCHITECTURE",
+    src: "/gallery/demo-1.jpg",
     position: "50% 50%",
   },
   {
     id: "gallery-2",
-    title: "quietly building unique things",
-    caption: "systems thinker",
-    alt: "systems thinker",
+    title: "Generative AI & Neural Matrix",
+    caption: "autonomous neural agents // deep learning systems",
+    alt: "Generative AI neural network glowing in crimson red",
     accent: "#dc2626",
-    src: "",
+    tag: "02 // NEURAL AI",
+    src: "/gallery/demo-2.jpg",
     position: "50% 50%",
   },
   {
     id: "gallery-3",
-    title: "from idea to running code",
-    caption: "shipping mindset",
-    alt: "shipping mindset",
+    title: "Hardware x Software Engineering",
+    caption: "hackathon IoT build // embedded microcontrollers & telemetry",
+    alt: "Microcontroller circuit board with crimson red traces",
     accent: "#f87171",
-    src: "",
+    tag: "03 // IOT & HARDWARE",
+    src: "/gallery/demo-3.jpg",
     position: "50% 50%",
   },
 ];
@@ -124,30 +127,33 @@ export function normalizeProjectId(project = {}) {
 }
 
 export function mergeProjects(remoteProjects = []) {
-  const map = new Map();
-  // Include all default projects from site config
-  (SITE.projects || []).forEach((proj) => {
-    const key = normalizeProjectId(proj);
-    if (key) map.set(key, { ...proj, id: key });
-  });
-
-  // Merge remote projects from database
-  (remoteProjects || []).forEach((proj) => {
-    const key = normalizeProjectId(proj);
-    if (key) {
-      const existing = map.get(key) || {};
-      map.set(key, { ...existing, ...proj, id: key });
-    }
-  });
-
-  return Array.from(map.values());
+  if (Array.isArray(remoteProjects) && remoteProjects.length > 0) {
+    return remoteProjects.map((proj) => ({
+      ...proj,
+      id: normalizeProjectId(proj),
+      tags: Array.isArray(proj.tags)
+        ? proj.tags
+        : typeof proj.tags === "string"
+        ? proj.tags.split(",").map((t) => t.trim()).filter(Boolean)
+        : [],
+    }));
+  }
+  return (SITE.projects || []).map((proj) => ({
+    ...proj,
+    id: normalizeProjectId(proj),
+    tags: Array.isArray(proj.tags) ? proj.tags : [],
+  }));
 }
 
 export function mergeGallery(remoteGallery = []) {
-  if (!Array.isArray(remoteGallery) || remoteGallery.length === 0) {
-    return DEFAULT_GALLERY;
+  if (Array.isArray(remoteGallery) && remoteGallery.length > 0) {
+    const valid = remoteGallery.filter((item) => item && Boolean(item.src));
+    if (valid.length > 0) {
+      valid.sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
+      return valid;
+    }
   }
-  return remoteGallery;
+  return DEFAULT_GALLERY;
 }
 
 export const TABS = [

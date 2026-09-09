@@ -10,10 +10,15 @@ function normalizeProject(input = {}) {
     name: String(input.name || input.title || "project").trim(),
     title: String(input.title || "Untitled project").trim(),
     description: String(input.description || "").trim(),
-    tags: Array.isArray(input.tags) ? input.tags.map((tag) => String(tag).trim()).filter(Boolean) : [],
+    tags: Array.isArray(input.tags)
+      ? input.tags.map((tag) => String(tag).trim()).filter(Boolean)
+      : typeof input.tags === "string"
+      ? input.tags.split(",").map((t) => t.trim()).filter(Boolean)
+      : [],
     github: String(input.github || "#").trim(),
     live: String(input.live || "#").trim(),
-    accent: String(input.accent || "blue").trim(),
+    accent: String(input.accent || "teal").trim(),
+    image: String(input.image || "").trim(),
     updatedAt: new Date().toISOString(),
   };
 }

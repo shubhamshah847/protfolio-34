@@ -14,7 +14,7 @@ import { SiteProvider } from "./context/SiteContext.jsx";
 
 const SECTION_IDS = TABS.map((t) => t.id);
 
-function PortfolioMain({ onNavigateToAdmin }) {
+function PortfolioMain() {
   const active = useActiveSection(SECTION_IDS);
 
   const scrollTo = useCallback((id) => {
@@ -24,14 +24,14 @@ function PortfolioMain({ onNavigateToAdmin }) {
 
   return (
     <div className="relative">
-      <Navbar active={active} onNavigate={scrollTo} onOpenAdmin={onNavigateToAdmin} />
+      <Navbar active={active} onNavigate={scrollTo} />
       <Hero onNavigate={scrollTo} />
       <About />
       <Projects />
       <PhotoGallery />
       <Skills />
       <Contact />
-      <Footer onOpenAdmin={onNavigateToAdmin} />
+      <Footer />
     </div>
   );
 }
@@ -40,12 +40,23 @@ export default function App() {
   const [pathname, setPathname] = useState(() => window.location.pathname);
 
   useEffect(() => {
-    const onPopState = () => setPathname(window.location.pathname);
+    const onPopState = () => {
+      // Whenever navigating history (back/forward), always clear admin credentials
+      // so returning to /admin requires signing in again.
+      try {
+        window.sessionStorage.removeItem("portfolio_admin");
+      } catch (_) {}
+      setPathname(window.location.pathname);
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const navigate = (path) => {
+    // Purge admin credentials whenever leaving /admin or moving back
+    try {
+      window.sessionStorage.removeItem("portfolio_admin");
+    } catch (_) {}
     window.history.pushState({}, "", path);
     setPathname(path);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -58,9 +69,8 @@ export default function App() {
       {isAdmin ? (
         <Messages onNavigateHome={() => navigate("/")} />
       ) : (
-        <PortfolioMain onNavigateToAdmin={() => navigate("/admin")} />
+        <PortfolioMain />
       )}
     </SiteProvider>
   );
 }
-

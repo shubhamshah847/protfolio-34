@@ -1,8 +1,7 @@
 import React from "react";
-import { Shield } from "lucide-react";
 import { useSite } from "../context/SiteContext.jsx";
 
-export default function Footer({ onOpenAdmin }) {
+export default function Footer() {
   const { site } = useSite();
 
   return (
@@ -17,26 +16,7 @@ export default function Footer({ onOpenAdmin }) {
         <span className="mono" style={{ fontSize: "12px", color: "var(--text-muted)" }}>
           designed &amp; coded with care
         </span>
-        {onOpenAdmin ? (
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="footer-access-btn mono inline-flex items-center gap-1.5"
-            title="Open Admin Dashboard"
-          >
-            <Shield size={12} /> Admin
-          </button>
-        ) : (
-          <a
-            href="/admin"
-            className="footer-access-btn mono inline-flex items-center gap-1.5"
-            title="Open Admin Dashboard"
-          >
-            <Shield size={12} /> Admin
-          </a>
-        )}
       </div>
     </footer>
   );
 }
-

@@ -6,7 +6,12 @@ import { useSite } from "../context/SiteContext.jsx";
 export default function About() {
   const { site } = useSite();
   const aboutParagraphs = Array.isArray(site.about) ? site.about : [site.about].filter(Boolean);
-  const facts = Array.isArray(site.facts) ? site.facts : [];
+  const rawFacts = Array.isArray(site.facts) ? site.facts : [];
+  const facts = rawFacts.map((f) => {
+    if (f.k === "education" && site.education) return { ...f, v: site.education };
+    if (f.k === "location" && site.location) return { ...f, v: site.location };
+    return f;
+  });
   const learningItems = Array.isArray(site.learning) ? site.learning : [];
 
   return (
