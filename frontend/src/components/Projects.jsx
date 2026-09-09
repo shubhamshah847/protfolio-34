@@ -16,7 +16,6 @@ const ACCENT_MAP = {
 export default function Projects() {
   const { projects } = useSite();
 
-
   return (
     <section id="projects" className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t" style={{ borderColor: "var(--border)" }}>
       <Reveal>
@@ -35,7 +34,12 @@ export default function Projects() {
             : [];
           return (
             <Reveal key={p.id || p.name || i} delay={i * 80}>
-              <div className="project-card h-full flex flex-col" style={{ "--card-accent": accentColor }}>
+              <div className="project-card h-full flex flex-col overflow-hidden" style={{ "--card-accent": accentColor }}>
+                {p.image && (
+                  <div className="project-card-image-box">
+                    <img src={p.image} alt={p.title} className="project-card-img" loading="lazy" />
+                  </div>
+                )}
                 <div className="p-6 flex flex-col flex-1">
                   <h3 className="font-semibold text-lg mb-2">{p.title}</h3>
                   <p style={{ color: "var(--text-muted)", fontSize: "14.5px", lineHeight: 1.7, flexGrow: 1 }}>
@@ -49,10 +53,10 @@ export default function Projects() {
                     ))}
                   </div>
                   <div className="flex items-center gap-5 pt-4 border-t" style={{ borderColor: "var(--border)" }}>
-                    <a href={p.github} className="project-link mono">
+                    <a href={p.github} target="_blank" rel="noreferrer" className="project-link mono">
                       <Github size={14} /> source
                     </a>
-                    <a href={p.live} className="project-link mono">
+                    <a href={p.live} target="_blank" rel="noreferrer" className="project-link mono">
                       <ExternalLink size={14} /> live
                     </a>
                   </div>

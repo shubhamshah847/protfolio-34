@@ -3,10 +3,13 @@ import {
   ArrowLeft,
   Briefcase,
   CalendarDays,
+  Camera,
   Check,
+  Crop,
   ExternalLink,
   FolderGit2,
   GraduationCap,
+  ImagePlus,
   Mail,
   MessageCircle,
   RefreshCw,
@@ -18,6 +21,8 @@ import {
   Wrench,
 } from "lucide-react";
 import AdminProjects from "./AdminProjects.jsx";
+import AdminGallery from "./AdminGallery.jsx";
+import ImageCropModal from "./ImageCropModal.jsx";
 import { API_URL, useSite } from "../context/SiteContext.jsx";
 
 function formatDate(value) {
@@ -31,6 +36,7 @@ function formatDate(value) {
 export default function Messages({ onNavigateHome }) {
   const { site, updateSiteProfile, refreshData } = useSite();
   const [activeTab, setActiveTab] = useState("projects");
+  const [showAvatarCrop, setShowAvatarCrop] = useState(false);
   const [credentials, setCredentials] = useState(() => {
     try {
       return JSON.parse(window.sessionStorage.getItem("portfolio_admin") || "null");
@@ -54,9 +60,11 @@ export default function Messages({ onNavigateHome }) {
     location: site?.location || "",
     education: site?.education || "",
     tagline: site?.tagline || "",
+    avatar: site?.avatar || "",
     heroNoteTitle: site?.heroNoteTitle || "Building useful things for the web.",
     heroNoteCopy: site?.heroNoteCopy || "",
   });
+
 
   // About Form State
   const [aboutForm, setAboutForm] = useState({
@@ -86,9 +94,11 @@ export default function Messages({ onNavigateHome }) {
         location: site.location || "",
         education: site.education || "",
         tagline: site.tagline || "",
+        avatar: site.avatar || "",
         heroNoteTitle: site.heroNoteTitle || "Building useful things for the web.",
         heroNoteCopy: site.heroNoteCopy || "",
       });
+
 
       setAboutForm({
         bio1: Array.isArray(site.about) ? site.about[0] || "" : site.about || "",
@@ -396,6 +406,14 @@ export default function Messages({ onNavigateHome }) {
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab("gallery")}
+            className={`tab-btn mono flex items-center gap-2 ${activeTab === "gallery" ? "active font-bold" : ""}`}
+            style={{ "--dot": "#ef4444" }}
+          >
+            <Camera size={16} /> Gallery
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab("profile")}
             className={`tab-btn mono flex items-center gap-2 ${activeTab === "profile" ? "active font-bold" : ""}`}
             style={{ "--dot": "var(--accent-blue)" }}
@@ -431,6 +449,9 @@ export default function Messages({ onNavigateHome }) {
         {/* TAB 1: PROJECTS */}
         {activeTab === "projects" && <AdminProjects credentials={credentials} />}
 
+        {/* TAB 2: GALLERY */}
+        {activeTab === "gallery" && <AdminGallery credentials={credentials} />}
+
         {/* TAB 2: PROFILE & HERO */}
         {activeTab === "profile" && (
           <section className="admin-projects">
@@ -446,8 +467,56 @@ export default function Messages({ onNavigateHome }) {
 
             <form className="project-editor shadow-sm mt-6" onSubmit={saveProfile}>
               <div className="project-editor-grid">
+                <div className="project-editor-wide">
+                  <label className="field-label mb-2 block">Profile Avatar / Headshot</label>
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    {profileForm.avatar ? (
+                      <div className="relative group rounded-full overflow-hidden border-2 border-blue-500 w-24 h-24 bg-black flex items-center justify-center shrink-0">
+                        <img src={profileForm.avatar} alt="Avatar preview" className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => setShowAvatarCrop(true)}
+                          className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1 text-white text-[11px] font-semibold transition-opacity"
+                        >
+                          <Crop size={14} /> Crop
+                        </button>
+                      </div>
+                    ) : (
+                      <div
+                        onClick={() => setShowAvatarCrop(true)}
+                        className="w-24 h-24 rounded-full border-2 border-dashed border-gray-700 hover:border-blue-500 cursor-pointer flex flex-col items-center justify-center text-gray-400 hover:text-white transition-colors p-2 text-center shrink-0"
+                      >
+                        <ImagePlus size={20} className="mb-1 text-blue-400" />
+                        <span className="text-[10px]">Add Photo</span>
+                      </div>
+                    )}
+                    <div>
+                      <button
+                        type="button"
+                        className="btn-ghost text-xs py-2 px-3 flex items-center gap-2"
+                        onClick={() => setShowAvatarCrop(true)}
+                      >
+                        <Crop size={14} /> {profileForm.avatar ? "Re-crop / Adjust Avatar" : "Upload & Crop Avatar"}
+                      </button>
+                      <p className="text-xs text-gray-400 mt-1">
+                        Interactive 1:1 square crop with zoom, rotation, and lighting adjustments. Displays on your Hero section.
+                      </p>
+                      {profileForm.avatar && (
+                        <button
+                          type="button"
+                          className="text-xs text-red-400 hover:underline mt-1 inline-block"
+                          onClick={() => setProfileForm((prev) => ({ ...prev, avatar: "" }))}
+                        >
+                          Remove avatar
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
                 <label className="field-label">
                   Your Full Name
+
                   <input
                     className="field-input"
                     required
@@ -762,6 +831,16 @@ export default function Messages({ onNavigateHome }) {
           </section>
         )}
       </div>
+
+      <ImageCropModal
+        isOpen={showAvatarCrop}
+        onClose={() => setShowAvatarCrop(false)}
+        onSave={(dataUrl) => setProfileForm((prev) => ({ ...prev, avatar: dataUrl }))}
+        initialImage={profileForm.avatar}
+        title="Crop & Edit Profile Avatar"
+        initialAspect="1:1"
+      />
     </main>
   );
 }
+

@@ -1,25 +1,39 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Camera, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 import Reveal from "./Reveal.jsx";
-
-const PHOTO_SLOTS = [
-  { label: "backend mode", title: "hardworking by design", accent: "#ef4444" },
-  { label: "systems thinker", title: "quietly building unique things", accent: "#dc2626" },
-  { label: "shipping mindset", title: "from idea to running code", accent: "#f87171" },
-];
+import { useSite } from "../context/SiteContext.jsx";
 
 export default function PhotoGallery() {
+  const { gallery } = useSite();
   const [activePhoto, setActivePhoto] = useState(0);
+  const touchStart = useRef(null);
+
+  const photos = Array.isArray(gallery) && gallery.length > 0 ? gallery : [];
 
   useEffect(() => {
+    if (photos.length <= 1) return;
     const timer = window.setInterval(() => {
-      setActivePhoto((current) => (current + 1) % PHOTO_SLOTS.length);
-    }, 3000);
+      setActivePhoto((current) => (current + 1) % photos.length);
+    }, 4000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [photos.length]);
 
   const showPhoto = (index) => {
-    setActivePhoto((index + PHOTO_SLOTS.length) % PHOTO_SLOTS.length);
+    if (!photos.length) return;
+    setActivePhoto((index + photos.length) % photos.length);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStart.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStart.current === null) return;
+    const distance = e.changedTouches[0].clientX - touchStart.current;
+    if (Math.abs(distance) > 40) {
+      showPhoto(activePhoto + (distance < 0 ? 1 : -1));
+    }
+    touchStart.current = null;
   };
 
   return (
@@ -28,50 +42,82 @@ export default function PhotoGallery() {
         <div className="section-label mono">
           <Camera size={14} /> 03 — gallery
         </div>
-        <h2 className="font-bold text-2xl mb-3">A few frames, soon</h2>
+        <h2 className="font-bold text-2xl mb-3">A few frames</h2>
         <p style={{ color: "var(--text-muted)", maxWidth: 520 }}>
-          Three spots ready for the next set of photos.
+          A visual diary of ideas, projects, and the work behind the screen.
         </p>
       </Reveal>
 
       <Reveal delay={100}>
-        <div className="photo-carousel mt-10">
+        <div
+          className="photo-carousel mt-10"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           <div className="photo-viewport">
             <div className="photo-track" style={{ transform: `translateX(-${activePhoto * 100}%)` }}>
-              {PHOTO_SLOTS.map((slot) => (
-                <div key={slot.label} className="photo-slide">
-                  <div className="photo-placeholder" style={{ "--photo-accent": slot.accent }}>
-                    <div className="photo-scan" />
-                    <div className="photo-placeholder-content">
-                      <Sparkles size={22} />
-                      <span className="mono">{slot.label}</span>
-                      <strong>{slot.title}</strong>
-                      <small>photo upcoming</small>
+              {photos.map((slot, index) => (
+                <div key={slot.id || index} className="photo-slide">
+                  {slot.src ? (
+                    <div className="photo-frame-wrapper">
+                      <img
+                        src={slot.src}
+                        alt={slot.alt || slot.title}
+                        className="photo-image"
+                        loading="lazy"
+                      />
+                      <div className="photo-caption-bar">
+                        <strong>{slot.title}</strong>
+                        {slot.caption && <span>{slot.caption}</span>}
+                      </div>
                     </div>
-                  </div>
+                  ) : (
+                    <div className="photo-placeholder" style={{ "--photo-accent": slot.accent || "#ef4444" }}>
+                      <div className="photo-scan" />
+                      <div className="photo-placeholder-content">
+                        <Sparkles size={22} />
+                        <span className="mono">{slot.caption || "portfolio frame"}</span>
+                        <strong>{slot.title}</strong>
+                        <small>Add or edit photo from admin</small>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
           </div>
-          <div className="photo-controls">
-            <button type="button" className="photo-arrow" onClick={() => showPhoto(activePhoto - 1)} aria-label="Previous photo">
-              <ChevronLeft size={18} />
-            </button>
-            <div className="photo-dots" aria-label="Photo slides">
-              {PHOTO_SLOTS.map((slot, index) => (
-                <button
-                  key={slot.label}
-                  type="button"
-                  className={`photo-dot ${activePhoto === index ? "active" : ""}`}
-                  onClick={() => showPhoto(index)}
-                  aria-label={`Show ${slot.label}`}
-                />
-              ))}
+
+          {photos.length > 1 && (
+            <div className="photo-controls">
+              <button
+                type="button"
+                className="photo-arrow"
+                onClick={() => showPhoto(activePhoto - 1)}
+                aria-label="Previous photo"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <div className="photo-dots" aria-label="Photo slides">
+                {photos.map((slot, index) => (
+                  <button
+                    key={slot.id || index}
+                    type="button"
+                    className={`photo-dot ${activePhoto === index ? "active" : ""}`}
+                    onClick={() => showPhoto(index)}
+                    aria-label={`Show ${slot.title || index + 1}`}
+                  />
+                ))}
+              </div>
+              <button
+                type="button"
+                className="photo-arrow"
+                onClick={() => showPhoto(activePhoto + 1)}
+                aria-label="Next photo"
+              >
+                <ChevronRight size={18} />
+              </button>
             </div>
-            <button type="button" className="photo-arrow" onClick={() => showPhoto(activePhoto + 1)} aria-label="Next photo">
-              <ChevronRight size={18} />
-            </button>
-          </div>
+          )}
         </div>
       </Reveal>
     </section>

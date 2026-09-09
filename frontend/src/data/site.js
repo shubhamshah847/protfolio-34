@@ -86,9 +86,74 @@ export const SITE = {
   },
 };
 
+export const DEFAULT_GALLERY = [
+  {
+    id: "gallery-1",
+    title: "hardworking by design",
+    caption: "backend mode",
+    alt: "backend mode",
+    accent: "#ef4444",
+    src: "",
+    position: "50% 50%",
+  },
+  {
+    id: "gallery-2",
+    title: "quietly building unique things",
+    caption: "systems thinker",
+    alt: "systems thinker",
+    accent: "#dc2626",
+    src: "",
+    position: "50% 50%",
+  },
+  {
+    id: "gallery-3",
+    title: "from idea to running code",
+    caption: "shipping mindset",
+    alt: "shipping mindset",
+    accent: "#f87171",
+    src: "",
+    position: "50% 50%",
+  },
+];
+
+export function normalizeProjectId(project = {}) {
+  return String(project.id || project.name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-");
+}
+
+export function mergeProjects(remoteProjects = []) {
+  const map = new Map();
+  // Include all default projects from site config
+  (SITE.projects || []).forEach((proj) => {
+    const key = normalizeProjectId(proj);
+    if (key) map.set(key, { ...proj, id: key });
+  });
+
+  // Merge remote projects from database
+  (remoteProjects || []).forEach((proj) => {
+    const key = normalizeProjectId(proj);
+    if (key) {
+      const existing = map.get(key) || {};
+      map.set(key, { ...existing, ...proj, id: key });
+    }
+  });
+
+  return Array.from(map.values());
+}
+
+export function mergeGallery(remoteGallery = []) {
+  if (!Array.isArray(remoteGallery) || remoteGallery.length === 0) {
+    return DEFAULT_GALLERY;
+  }
+  return remoteGallery;
+}
+
 export const TABS = [
   { id: "about", label: "About", dot: "#6EC6CA" },
   { id: "projects", label: "Projects", dot: "#FF8A65" },
   { id: "skills", label: "Skills", dot: "#8BD3A0" },
   { id: "contact", label: "Contact", dot: "#FFD166" },
 ];
+

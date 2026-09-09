@@ -14,9 +14,16 @@ export default function Hero({ onNavigate }) {
           <Circle size={8} fill="var(--accent-green)" color="var(--accent-green)" />
           {site.status || "open to internships & opportunities"}
         </div>
+        {site.avatar && (
+          <div className="hero-avatar-box">
+            <img src={site.avatar} alt={site.name || "Profile"} className="hero-avatar-img" />
+            <span className="hero-avatar-status" />
+          </div>
+        )}
         <p className="hero-kicker mono">
           {(site.name || "SHUBHAM").toUpperCase()} / PORTFOLIO {new Date().getFullYear()}
         </p>
+
         <h1
           className="font-bold hero-main-heading"
           style={{ fontSize: "clamp(2.2rem, 6.5vw, 5rem)", lineHeight: 1.05, letterSpacing: "-0.04em" }}

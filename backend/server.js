@@ -5,6 +5,7 @@ import contactRouter from "./routes/contact.js";
 import messageRouter from "./routes/message.js";
 import projectsRouter from "./routes/projects.js";
 import siteRouter from "./routes/site.js";
+import galleryRouter from "./routes/gallery.js";
 
 dotenv.config();
 
@@ -37,7 +38,8 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json());
+app.use(express.json({ limit: "15mb" }));
+app.use(express.urlencoded({ extended: true, limit: "15mb" }));
 
 app.get("/", (_req, res) => {
   res.json({ status: "ok", service: "shubham-portfolio-backend" });
@@ -47,6 +49,7 @@ app.use("/api/contact", contactRouter);
 app.use("/api/message", messageRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/site", siteRouter);
+app.use("/api/gallery", galleryRouter);
 
 
 // Basic 404 + error handling

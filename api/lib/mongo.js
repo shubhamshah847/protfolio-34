@@ -40,3 +40,9 @@ export async function siteCollection() {
   return client.db(process.env.MONGO_DB_NAME || "shubham").collection("site");
 }
 
+export async function galleryCollection() {
+  const client = await getClient();
+  return client.db(process.env.MONGO_DB_NAME || "shubham").collection("gallery");
+}
+
+
