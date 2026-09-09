@@ -34,3 +34,9 @@ export async function projectsCollection() {
   const client = await getClient();
   return client.db(process.env.MONGO_DB_NAME || "shubham").collection("projects");
 }
+
+export async function siteCollection() {
+  const client = await getClient();
+  return client.db(process.env.MONGO_DB_NAME || "shubham").collection("site");
+}
+
