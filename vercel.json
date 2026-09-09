@@ -4,6 +4,8 @@
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/messages", "destination": "/index.html" },
+    { "source": "/api/site", "destination": "/api/site.js" },
+    { "source": "/api/projects/:path*", "destination": "/api/projects.js" },
     { "source": "/api/projects", "destination": "/api/projects.js" },
     { "source": "/shubham/message/:path*", "destination": "/api/shubham/message/:path*" },
     { "source": "/shubham/message", "destination": "/api/shubham/message" }

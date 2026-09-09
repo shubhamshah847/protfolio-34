@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
 import About from "./components/About.jsx";
@@ -10,14 +10,11 @@ import Footer from "./components/Footer.jsx";
 import Messages from "./components/Messages.jsx";
 import { TABS } from "./data/site.js";
 import { useActiveSection } from "./hooks/useActiveSection.js";
+import { SiteProvider } from "./context/SiteContext.jsx";
 
 const SECTION_IDS = TABS.map((t) => t.id);
 
-export default function App() {
-  if (window.location.pathname === "/admin" || window.location.pathname === "/messages") {
-    return <Messages />;
-  }
-
+function PortfolioMain({ onNavigateToAdmin }) {
   const active = useActiveSection(SECTION_IDS);
 
   const scrollTo = useCallback((id) => {
@@ -27,14 +24,43 @@ export default function App() {
 
   return (
     <div className="relative">
-      <Navbar active={active} onNavigate={scrollTo} />
+      <Navbar active={active} onNavigate={scrollTo} onOpenAdmin={onNavigateToAdmin} />
       <Hero onNavigate={scrollTo} />
       <About />
       <Projects />
       <PhotoGallery />
       <Skills />
       <Contact />
-      <Footer />
+      <Footer onOpenAdmin={onNavigateToAdmin} />
     </div>
   );
 }
+
+export default function App() {
+  const [pathname, setPathname] = useState(() => window.location.pathname);
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = (path) => {
+    window.history.pushState({}, "", path);
+    setPathname(path);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const isAdmin = pathname === "/admin" || pathname === "/messages";
+
+  return (
+    <SiteProvider>
+      {isAdmin ? (
+        <Messages onNavigateHome={() => navigate("/")} />
+      ) : (
+        <PortfolioMain onNavigateToAdmin={() => navigate("/admin")} />
+      )}
+    </SiteProvider>
+  );
+}
+

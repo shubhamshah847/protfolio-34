@@ -1,9 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { SITE } from "../data/site.js";
+import { useSite } from "../context/SiteContext.jsx";
 
 export default function TypedHeadline() {
-  const full = `Hi, I'm ${SITE.name} \u{1F44B}`;
+  const { site } = useSite();
+  const name = site?.name || "Shubham";
+  const full = `Hi, I'm ${name} \u{1F44B}`;
   const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    setCount(0);
+  }, [name]);
 
   useEffect(() => {
     if (count >= full.length) return;
@@ -18,3 +24,4 @@ export default function TypedHeadline() {
     </span>
   );
 }
+

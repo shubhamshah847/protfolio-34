@@ -4,15 +4,39 @@ import dotenv from "dotenv";
 import contactRouter from "./routes/contact.js";
 import messageRouter from "./routes/message.js";
 import projectsRouter from "./routes/projects.js";
+import siteRouter from "./routes/site.js";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const FRONTEND_URLS = (process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
+const FRONTEND_URLS = (process.env.FRONTEND_URL || "")
   .split(",")
-  .map((url) => url.trim());
-app.use(cors({ origin: FRONTEND_URLS, credentials: true }));
+  .map((url) => url.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests with no origin (like mobile apps, curl, server-to-server)
+      if (!origin) return callback(null, true);
+      // Allow any localhost or 127.0.0.1 port
+      if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+        return callback(null, true);
+      }
+      // Allow any local network IP for mobile testing (192.168.x.x, 10.x.x.x)
+      if (/^https?:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/.test(origin)) {
+        return callback(null, true);
+      }
+      // Allow explicit frontend URLs
+      if (FRONTEND_URLS.length === 0 || FRONTEND_URLS.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(null, true);
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 
 app.get("/", (_req, res) => {
@@ -22,6 +46,8 @@ app.get("/", (_req, res) => {
 app.use("/api/contact", contactRouter);
 app.use("/api/message", messageRouter);
 app.use("/api/projects", projectsRouter);
+app.use("/api/site", siteRouter);
+
 
 // Basic 404 + error handling
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));

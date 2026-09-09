@@ -1,26 +1,33 @@
 import React from "react";
 import { ArrowUpRight, Circle, GraduationCap, MapPin } from "lucide-react";
-import { SITE } from "../data/site.js";
 import Reveal from "./Reveal.jsx";
 import TypedHeadline from "./TypedHeadline.jsx";
+import { useSite } from "../context/SiteContext.jsx";
 
 export default function Hero({ onNavigate }) {
+  const { site } = useSite();
+
   return (
-    <header className="relative z-10 max-w-6xl mx-auto px-6 pt-20 pb-24 grid md:grid-cols-2 gap-14 items-center">
+    <header className="relative z-10 max-w-6xl mx-auto px-6 pt-16 md:pt-20 pb-20 md:pb-24 grid md:grid-cols-2 gap-10 md:gap-14 items-center">
       <div>
         <div className="section-label mono">
           <Circle size={8} fill="var(--accent-green)" color="var(--accent-green)" />
-          open to internships &amp; opportunities
+          {site.status || "open to internships & opportunities"}
         </div>
-        <p className="hero-kicker mono">SHUBHAM SHAH / PORTFOLIO 2026</p>
-        <h1 className="font-bold" style={{ fontSize: "clamp(2.7rem, 7vw, 5.2rem)", lineHeight: 1.03, letterSpacing: "-0.04em" }}>
+        <p className="hero-kicker mono">
+          {(site.name || "SHUBHAM").toUpperCase()} / PORTFOLIO {new Date().getFullYear()}
+        </p>
+        <h1
+          className="font-bold hero-main-heading"
+          style={{ fontSize: "clamp(2.2rem, 6.5vw, 5rem)", lineHeight: 1.05, letterSpacing: "-0.04em" }}
+        >
           <TypedHeadline />
         </h1>
         <p className="mt-3" style={{ fontSize: "1.05rem", color: "var(--accent-blue)", fontWeight: 600 }}>
-          {SITE.role}
+          {site.role}
         </p>
         <p className="mt-5 max-w-md" style={{ color: "var(--text-muted)", fontSize: "16px", lineHeight: 1.7 }}>
-          {SITE.tagline}
+          {site.tagline}
         </p>
         <div className="flex flex-wrap gap-3 mt-8">
           <button className="btn-primary" onClick={() => onNavigate("projects")}>
@@ -32,10 +39,10 @@ export default function Hero({ onNavigate }) {
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-8 mono" style={{ color: "var(--text-muted)", fontSize: "13px" }}>
           <span className="flex items-center gap-2">
-            <MapPin size={14} /> {SITE.location}
+            <MapPin size={14} /> {site.location}
           </span>
           <span className="flex items-center gap-2">
-            <GraduationCap size={14} /> BMSIT&amp;M
+            <GraduationCap size={14} /> {site.education || "BMSIT&M"}
           </span>
         </div>
       </div>
@@ -44,11 +51,14 @@ export default function Hero({ onNavigate }) {
         <div className="hero-note">
           <span className="hero-note-number">01</span>
           <div>
-            <p className="hero-note-title">Building useful things for the web.</p>
-            <p className="hero-note-copy">Currently learning, experimenting, and looking for the next meaningful problem to solve.</p>
+            <p className="hero-note-title">{site.heroNoteTitle || "Building useful things for the web."}</p>
+            <p className="hero-note-copy">
+              {site.heroNoteCopy || "Currently learning, experimenting, and looking for the next meaningful problem to solve."}
+            </p>
           </div>
         </div>
       </Reveal>
     </header>
   );
 }
+

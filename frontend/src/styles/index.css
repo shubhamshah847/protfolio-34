@@ -213,11 +213,16 @@ body {
   color: var(--accent);
 }
 .typed-headline {
-  display: inline-block;
-  white-space: nowrap;
-  overflow-wrap: normal;
-  word-break: normal;
+  display: inline;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
+@media (min-width: 640px) {
+  .typed-headline {
+    white-space: nowrap;
+  }
+}
+
 @keyframes blink {
   50% { opacity: 0; }
 }
@@ -912,10 +917,38 @@ body {
   .messages-header {
     align-items: flex-start;
     flex-direction: column;
+    gap: 16px;
   }
 
   .message-stats {
     grid-template-columns: 1fr;
+  }
+
+  .project-editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-editor-wide {
+    grid-column: 1 / -1;
+  }
+
+  .admin-nav-tabs {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .admin-nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-project-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .admin-project-actions {
+    justify-content: flex-end;
   }
 
   h1, h2, h3, p, a, span, button {
@@ -926,7 +959,7 @@ body {
 
 @media (max-width: 480px) {
   .tab-btn {
-    padding: 10px 12px;
+    padding: 9px 12px;
     font-size: 12px;
   }
 
@@ -934,25 +967,29 @@ body {
   .btn-ghost {
     width: 100%;
     justify-content: center;
+    min-height: 44px;
+  }
+
+  .about-detail {
+    grid-template-columns: 90px 1fr;
+    gap: 10px;
+    font-size: 13px;
   }
 
   .terminal-block,
   .project-card {
-    border-radius: 14px;
+    border-radius: 12px;
   }
 
-  .project-editor-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .project-editor-wide {
-    grid-column: auto;
+  .project-editor {
+    padding: 16px;
   }
 
   .project-editor-actions,
   .admin-section-heading {
     align-items: stretch;
     flex-direction: column;
+    gap: 12px;
   }
 
   .admin-section-heading .btn-primary,
@@ -961,14 +998,24 @@ body {
     justify-content: center;
   }
 
-  .admin-project-row {
-    gap: 10px;
+  .message-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .message-reply,
+  .message-delete {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 0;
   }
 
   .code-line {
     white-space: normal;
   }
 }
+
 
 @media (prefers-reduced-motion: reduce) {
   .typed-cursor {

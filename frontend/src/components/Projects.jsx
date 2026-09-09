@@ -1,25 +1,21 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { ExternalLink, Github } from "lucide-react";
-import { SITE } from "../data/site.js";
 import Reveal from "./Reveal.jsx";
+import { useSite } from "../context/SiteContext.jsx";
 
 const ACCENT_MAP = {
   coral: "var(--accent)",
   teal: "var(--accent-blue)",
   gold: "var(--accent-pink)",
   mint: "var(--accent-green)",
+  blue: "var(--accent-blue)",
+  red: "#ef4444",
+  purple: "#8b5cf6",
 };
 
 export default function Projects() {
-  const [projects, setProjects] = useState(SITE.projects);
+  const { projects } = useSite();
 
-  useEffect(() => {
-    const apiUrl = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? "http://localhost:5000" : "");
-    fetch(`${apiUrl}/api/projects`)
-      .then((response) => response.json())
-      .then((result) => { if (result.ok && result.data?.length) setProjects(result.data); })
-      .catch(() => {});
-  }, []);
 
   return (
     <section id="projects" className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t" style={{ borderColor: "var(--border)" }}>
@@ -31,9 +27,14 @@ export default function Projects() {
       </Reveal>
       <div className="grid md:grid-cols-2 gap-6">
         {projects.map((p, i) => {
-          const accentColor = ACCENT_MAP[p.accent] || "var(--accent)";
+          const accentColor = ACCENT_MAP[p.accent] || p.accent || "var(--accent)";
+          const tagsList = Array.isArray(p.tags)
+            ? p.tags
+            : typeof p.tags === "string"
+            ? p.tags.split(",").map((t) => t.trim()).filter(Boolean)
+            : [];
           return (
-            <Reveal key={p.name} delay={i * 80}>
+            <Reveal key={p.id || p.name || i} delay={i * 80}>
               <div className="project-card h-full flex flex-col" style={{ "--card-accent": accentColor }}>
                 <div className="p-6 flex flex-col flex-1">
                   <h3 className="font-semibold text-lg mb-2">{p.title}</h3>
@@ -41,7 +42,7 @@ export default function Projects() {
                     {p.description}
                   </p>
                   <div className="flex flex-wrap gap-2 mt-4 mb-5">
-                    {p.tags.map((tag) => (
+                    {tagsList.map((tag) => (
                       <span key={tag} className="tag-pill">
                         {tag}
                       </span>

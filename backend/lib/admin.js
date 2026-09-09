@@ -1,9 +1,16 @@
 export function requireAdmin(req, res) {
-  const email = String(req.headers["x-admin-email"] || "").trim();
-  const code = String(req.headers["x-admin-code"] || "");
+  const email = String(req.headers["x-admin-email"] || "").trim().toLowerCase();
+  const code = req.headers["x-admin-code"];
+  const expectedEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const expectedCode = process.env.ADMIN_SECRET_CODE;
 
-  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_SECRET_CODE || email !== process.env.ADMIN_EMAIL || code !== process.env.ADMIN_SECRET_CODE) {
-    res.status(401).json({ ok: false, error: "Admin access denied." });
+  if (!expectedEmail || !expectedCode) {
+    res.status(503).json({ ok: false, error: "Admin login is not configured." });
+    return false;
+  }
+
+  if (email !== expectedEmail || code !== expectedCode) {
+    res.status(401).json({ ok: false, error: "Invalid admin credentials." });
     return false;
   }
 

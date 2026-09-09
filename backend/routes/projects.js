@@ -19,25 +19,40 @@ function normalizeProject(input = {}) {
 }
 
 router.get("/", async (_req, res) => {
-  const projects = await projectsCollection();
-  const data = await projects.find({}, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
-  return res.json({ ok: true, data });
+  try {
+    const projects = await projectsCollection();
+    const data = await projects.find({}, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
+    return res.json({ ok: true, data });
+  } catch (err) {
+    console.error("Failed to fetch projects:", err);
+    return res.status(500).json({ ok: false, error: "Failed to fetch projects" });
+  }
 });
 
 router.post("/", async (req, res) => {
   if (!requireAdmin(req, res)) return;
-  const project = normalizeProject(req.body);
-  const projects = await projectsCollection();
-  await projects.replaceOne({ id: project.id }, project, { upsert: true });
-  return res.json({ ok: true, data: project });
+  try {
+    const project = normalizeProject(req.body);
+    const projects = await projectsCollection();
+    await projects.replaceOne({ id: project.id }, project, { upsert: true });
+    return res.json({ ok: true, data: project });
+  } catch (err) {
+    console.error("Failed to save project:", err);
+    return res.status(500).json({ ok: false, error: "Failed to save project" });
+  }
 });
 
 router.delete("/:id", async (req, res) => {
   if (!requireAdmin(req, res)) return;
-  const projects = await projectsCollection();
-  const result = await projects.deleteOne({ id: req.params.id });
-  if (!result.deletedCount) return res.status(404).json({ ok: false, error: "Project not found." });
-  return res.json({ ok: true });
+  try {
+    const projects = await projectsCollection();
+    const result = await projects.deleteOne({ id: req.params.id });
+    if (!result.deletedCount) return res.status(404).json({ ok: false, error: "Project not found." });
+    return res.json({ ok: true });
+  } catch (err) {
+    console.error("Failed to delete project:", err);
+    return res.status(500).json({ ok: false, error: "Failed to delete project" });
+  }
 });
 
 export default router;
