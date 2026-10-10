@@ -86,28 +86,7 @@ export const SITE = {
   },
 };
 
-export const DEFAULT_GALLERY = [
-  {
-    id: "gallery-2",
-    title: "Generative AI & Neural Matrix",
-    caption: "autonomous neural agents // deep learning systems",
-    alt: "Generative AI neural network glowing in crimson red",
-    accent: "#dc2626",
-    tag: "02 // NEURAL AI",
-    src: "/gallery/demo-2.jpg",
-    position: "50% 50%",
-  },
-  {
-    id: "gallery-3",
-    title: "Hardware x Software Engineering",
-    caption: "hackathon IoT build // embedded microcontrollers & telemetry",
-    alt: "Microcontroller circuit board with crimson red traces",
-    accent: "#f87171",
-    tag: "03 // IOT & HARDWARE",
-    src: "/gallery/demo-3.jpg",
-    position: "50% 50%",
-  },
-];
+
 
 export function normalizeProjectId(project = {}) {
   return String(project.id || project.name || "")
