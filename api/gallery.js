@@ -1,5 +1,25 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { galleryCollection } from "./lib/mongo.js";
 import { requireAdmin } from "./lib/admin.js";
+
+const FALLBACK_GALLERY_PATH = path.resolve(process.cwd(), "data", "gallery.json");
+
+async function readFallbackGallery() {
+  try {
+    await fs.mkdir(path.dirname(FALLBACK_GALLERY_PATH), { recursive: true });
+    const raw = await fs.readFile(FALLBACK_GALLERY_PATH, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_err) {
+    return [];
+  }
+}
+
+async function writeFallbackGallery(items) {
+  await fs.mkdir(path.dirname(FALLBACK_GALLERY_PATH), { recursive: true });
+  await fs.writeFile(FALLBACK_GALLERY_PATH, JSON.stringify(items, null, 2), "utf8");
+}
 
 function normalizeImage(input = {}) {
   const id = String(input.id || input.title || Date.now())
@@ -20,10 +40,12 @@ function normalizeImage(input = {}) {
 }
 
 export default async function handler(req, res) {
-  const gallery = await galleryCollection();
-
   if (req.method === "GET") {
     try {
+      const gallery = await galleryCollection().catch(() => null);
+      if (!gallery) {
+        return res.status(200).json({ ok: true, data: await readFallbackGallery() });
+      }
       const data = await gallery.find({}, { projection: { _id: 0 } }).sort({ updatedAt: -1 }).toArray();
       return res.status(200).json({ ok: true, data });
     } catch (err) {
@@ -38,7 +60,18 @@ export default async function handler(req, res) {
     try {
       const image = normalizeImage(req.body);
       if (!image.src) return res.status(400).json({ ok: false, error: "Image URL or file is required." });
-      await gallery.replaceOne({ id: image.id }, image, { upsert: true });
+
+      const gallery = await galleryCollection().catch(() => null);
+      if (gallery) {
+        await gallery.replaceOne({ id: image.id }, image, { upsert: true });
+        return res.status(200).json({ ok: true, data: image });
+      }
+
+      const existing = await readFallbackGallery();
+      const updated = existing.some((item) => item.id === image.id)
+        ? existing.map((item) => (item.id === image.id ? image : item))
+        : [image, ...existing];
+      await writeFallbackGallery(updated);
       return res.status(200).json({ ok: true, data: image });
     } catch (err) {
       console.error("Gallery save failed:", err);
@@ -50,8 +83,18 @@ export default async function handler(req, res) {
     try {
       const id = String(req.query?.id || req.url.split("/").filter(Boolean).pop()).trim();
       if (!id) return res.status(400).json({ ok: false, error: "Image id is required." });
-      const result = await gallery.deleteOne({ id });
-      if (!result.deletedCount) return res.status(404).json({ ok: false, error: "Image not found." });
+
+      const gallery = await galleryCollection().catch(() => null);
+      if (gallery) {
+        const result = await gallery.deleteOne({ id });
+        if (!result.deletedCount) return res.status(404).json({ ok: false, error: "Image not found." });
+        return res.status(200).json({ ok: true });
+      }
+
+      const existing = await readFallbackGallery();
+      const filtered = existing.filter((item) => item.id !== id);
+      if (filtered.length === existing.length) return res.status(404).json({ ok: false, error: "Image not found." });
+      await writeFallbackGallery(filtered);
       return res.status(200).json({ ok: true });
     } catch (err) {
       console.error("Gallery delete failed:", err);
