@@ -32,6 +32,7 @@ export default function ImageCropModal({
   const [contrast, setContrast] = useState(100);
   const [saturation, setSaturation] = useState(100);
   const [activeToolTab, setActiveToolTab] = useState("crop"); // 'crop' | 'adjust'
+  const [cropRect, setCropRect] = useState({ x: 0, y: 0, width: 100, height: 100 });
 
   // Pan offsets
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -49,6 +50,7 @@ export default function ImageCropModal({
       setBrightness(100);
       setContrast(100);
       setSaturation(100);
+      setCropRect({ x: 0, y: 0, width: 100, height: 100 });
       setOffset({ x: 0, y: 0 });
       setAspect(initialAspect);
       setActiveToolTab("crop");
@@ -70,6 +72,7 @@ export default function ImageCropModal({
       setOffset({ x: 0, y: 0 });
       setZoom(1);
       setRotation(0);
+      setCropRect({ x: 0, y: 0, width: 100, height: 100 });
     };
     reader.readAsDataURL(file);
   };
@@ -107,6 +110,7 @@ export default function ImageCropModal({
     setBrightness(100);
     setContrast(100);
     setSaturation(100);
+    setCropRect({ x: 0, y: 0, width: 100, height: 100 });
   };
 
   const getAspectRatioNumeric = () => {
@@ -126,9 +130,13 @@ export default function ImageCropModal({
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
 
-      // Define target crop size
-      const targetAspect = getAspectRatioNumeric() || img.naturalWidth / img.naturalHeight;
-      let outputWidth = Math.min(img.naturalWidth, 1200);
+      const sourceX = (cropRect.x / 100) * img.naturalWidth;
+      const sourceY = (cropRect.y / 100) * img.naturalHeight;
+      const sourceWidth = (cropRect.width / 100) * img.naturalWidth;
+      const sourceHeight = (cropRect.height / 100) * img.naturalHeight;
+
+      const targetAspect = getAspectRatioNumeric() || sourceWidth / sourceHeight || img.naturalWidth / img.naturalHeight;
+      let outputWidth = Math.min(Math.max(sourceWidth, 200), 1200);
       let outputHeight = outputWidth / targetAspect;
 
       if (outputHeight > 1200) {
@@ -136,43 +144,50 @@ export default function ImageCropModal({
         outputWidth = outputHeight * targetAspect;
       }
 
-      canvas.width = outputWidth;
-      canvas.height = outputHeight;
+      canvas.width = Math.max(1, Math.round(outputWidth));
+      canvas.height = Math.max(1, Math.round(outputHeight));
 
-      // Filter styling string
       ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
 
-      // Center & Transformations
-      ctx.save();
-      ctx.translate(outputWidth / 2, outputHeight / 2);
-      ctx.rotate((rotation * Math.PI) / 180);
-      ctx.scale(flipH ? -zoom : zoom, zoom);
-
-      // Pan offset scaled to export size
       const cropBoxElem = containerRef.current;
-      const scaleFactor = cropBoxElem ? outputWidth / cropBoxElem.clientWidth : 1;
+      const scaleFactor = cropBoxElem ? canvas.width / cropBoxElem.clientWidth : 1;
+
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((rotation * Math.PI) / 180);
+      ctx.scale(flipH ? -1 : 1, 1);
       ctx.translate(offset.x * scaleFactor, offset.y * scaleFactor);
 
-      // Draw base image centered
-      const imgAspect = img.naturalWidth / img.naturalHeight;
-      let drawW, drawH;
-      if (imgAspect > targetAspect) {
-        drawH = outputHeight;
-        drawW = drawH * imgAspect;
-      } else {
-        drawW = outputWidth;
-        drawH = drawW / imgAspect;
-      }
-
-      ctx.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
+      const drawWidth = canvas.width / zoom;
+      const drawHeight = canvas.height / zoom;
+      ctx.drawImage(
+        img,
+        sourceX,
+        sourceY,
+        sourceWidth,
+        sourceHeight,
+        -drawWidth / 2,
+        -drawHeight / 2,
+        drawWidth,
+        drawHeight,
+      );
       ctx.restore();
 
-      // Compress output to clean DataURL
       const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.9);
       onSave(croppedDataUrl);
       onClose();
     };
     img.src = imageSrc;
+  };
+
+  const clampCropRect = (next) => {
+    const x = Math.min(100, Math.max(0, Number(next.x) || 0));
+    const y = Math.min(100, Math.max(0, Number(next.y) || 0));
+    const maxWidth = Math.max(0, 100 - x);
+    const maxHeight = Math.max(0, 100 - y);
+    const width = Math.min(maxWidth, Math.max(10, Number(next.width) || 10));
+    const height = Math.min(maxHeight, Math.max(10, Number(next.height) || 10));
+    return { x, y, width, height };
   };
 
   const aspectNumeric = getAspectRatioNumeric();
@@ -235,6 +250,15 @@ export default function ImageCropModal({
                       filter: `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`,
                     }}
                   />
+                  <div
+                    className="crop-selection-box"
+                    style={{
+                      left: `${cropRect.x}%`,
+                      top: `${cropRect.y}%`,
+                      width: `${cropRect.width}%`,
+                      height: `${cropRect.height}%`,
+                    }}
+                  />
                   <div className="crop-grid-overlay" />
                 </div>
                 <div className="crop-drag-hint">Drag image to position • Scroll or use sliders below</div>
@@ -266,6 +290,71 @@ export default function ImageCropModal({
 
                 {activeToolTab === "crop" && (
                   <div className="crop-toolset space-y-3 mt-3">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-gray-400 mono">Crop Region:</span>
+                        <button
+                          type="button"
+                          className="crop-aspect-btn"
+                          onClick={() => setCropRect({ x: 0, y: 0, width: 100, height: 100 })}
+                        >
+                          Full area
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="text-gray-400 mono w-8">X:</span>
+                        <input
+                          type="range"
+                          min="0"
+                          max="90"
+                          value={cropRect.x}
+                          onChange={(e) => setCropRect((prev) => clampCropRect({ ...prev, x: Number(e.target.value) }))}
+                          className="crop-slider flex-1"
+                        />
+                        <span className="text-gray-300 mono w-10 text-right">{cropRect.x}%</span>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="text-gray-400 mono w-8">Y:</span>
+                        <input
+                          type="range"
+                          min="0"
+                          max="90"
+                          value={cropRect.y}
+                          onChange={(e) => setCropRect((prev) => clampCropRect({ ...prev, y: Number(e.target.value) }))}
+                          className="crop-slider flex-1"
+                        />
+                        <span className="text-gray-300 mono w-10 text-right">{cropRect.y}%</span>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="text-gray-400 mono w-12">Width:</span>
+                        <input
+                          type="range"
+                          min="10"
+                          max="100"
+                          value={cropRect.width}
+                          onChange={(e) => setCropRect((prev) => clampCropRect({ ...prev, width: Number(e.target.value) }))}
+                          className="crop-slider flex-1"
+                        />
+                        <span className="text-gray-300 mono w-10 text-right">{cropRect.width}%</span>
+                      </div>
+
+                      <div className="flex items-center gap-3 text-xs">
+                        <span className="text-gray-400 mono w-12">Height:</span>
+                        <input
+                          type="range"
+                          min="10"
+                          max="100"
+                          value={cropRect.height}
+                          onChange={(e) => setCropRect((prev) => clampCropRect({ ...prev, height: Number(e.target.value) }))}
+                          className="crop-slider flex-1"
+                        />
+                        <span className="text-gray-300 mono w-10 text-right">{cropRect.height}%</span>
+                      </div>
+                    </div>
+
                     {/* Aspect Preset */}
                     <div className="flex items-center justify-between text-xs gap-2">
                       <span className="text-gray-400 mono">Aspect Ratio:</span>
