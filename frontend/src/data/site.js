@@ -57,21 +57,11 @@ export const SITE = {
       accent: "teal",
     },
     {
-      name: "upcoming",
-      title: "upcoming",
-      description:
-        "upcoming",
-      tags: ["Node.js", "APIs", "Generative AI"],
-      github: "#",
-      live: "#",
-      accent: "gold",
-    },
-    {
       name: "E-Commerce with GEN_AI",
-      title: "currently working",
+      title: "AI-Enhanced E-Commerce Platform",
       description:
-        "A full stack project e - commerce with gen ai.",
-      tags: ["React", "Express", "MongoDB"],
+        "A full-stack e-commerce experience in progress, exploring how generative AI can make product discovery and shopping more helpful.",
+      tags: ["React", "Express", "MongoDB", "Generative AI"],
       github: "#",
       live: "#",
       accent: "mint",
@@ -88,8 +78,6 @@ export const SITE = {
 
 
 
-export const DEFAULT_GALLERY = [];
-
 export function normalizeProjectId(project = {}) {
   return String(project.id || project.name || "")
     .trim()
@@ -99,15 +87,19 @@ export function normalizeProjectId(project = {}) {
 
 export function mergeProjects(remoteProjects = []) {
   if (Array.isArray(remoteProjects) && remoteProjects.length > 0) {
-    return remoteProjects.map((proj) => ({
-      ...proj,
-      id: normalizeProjectId(proj),
-      tags: Array.isArray(proj.tags)
-        ? proj.tags
-        : typeof proj.tags === "string"
-        ? proj.tags.split(",").map((t) => t.trim()).filter(Boolean)
-        : [],
-    }));
+    return remoteProjects.map((proj) => {
+      const project = { ...proj };
+      delete project.image;
+      return {
+        ...project,
+        id: normalizeProjectId(project),
+        tags: Array.isArray(project.tags)
+          ? project.tags
+          : typeof project.tags === "string"
+          ? project.tags.split(",").map((t) => t.trim()).filter(Boolean)
+          : [],
+      };
+    });
   }
   return (SITE.projects || []).map((proj) => ({
     ...proj,
@@ -116,20 +108,11 @@ export function mergeProjects(remoteProjects = []) {
   }));
 }
 
-export function mergeGallery(remoteGallery = []) {
-  if (Array.isArray(remoteGallery) && remoteGallery.length > 0) {
-    const valid = remoteGallery.filter((item) => item && Boolean(item.src));
-    if (valid.length > 0) {
-      valid.sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
-      return valid;
-    }
-  }
-  return DEFAULT_GALLERY;
-}
-
 export const TABS = [
   { id: "about", label: "About", dot: "#6EC6CA" },
   { id: "projects", label: "Projects", dot: "#FF8A65" },
+  { id: "approach", label: "Approach", dot: "#8BD3A0" },
+  { id: "focus", label: "Focus", dot: "#B69CFF" },
   { id: "skills", label: "Skills", dot: "#8BD3A0" },
   { id: "contact", label: "Contact", dot: "#FFD166" },
 ];

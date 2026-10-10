@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Briefcase,
   CalendarDays,
-  Camera,
   Check,
   Crop,
   ExternalLink,
@@ -21,7 +20,6 @@ import {
   Wrench,
 } from "lucide-react";
 import AdminProjects from "./AdminProjects.jsx";
-import AdminGallery from "./AdminGallery.jsx";
 import ImageCropModal from "./ImageCropModal.jsx";
 import { API_URL, useSite } from "../context/SiteContext.jsx";
 
@@ -425,14 +423,6 @@ export default function Messages({ onNavigateHome }) {
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab("gallery")}
-            className={`tab-btn mono flex items-center gap-2 ${activeTab === "gallery" ? "active font-bold" : ""}`}
-            style={{ "--dot": "#ef4444" }}
-          >
-            <Camera size={16} /> Gallery
-          </button>
-          <button
-            type="button"
             onClick={() => setActiveTab("profile")}
             className={`tab-btn mono flex items-center gap-2 ${activeTab === "profile" ? "active font-bold" : ""}`}
             style={{ "--dot": "var(--accent-blue)" }}
@@ -467,9 +457,6 @@ export default function Messages({ onNavigateHome }) {
 
         {/* TAB 1: PROJECTS */}
         {activeTab === "projects" && <AdminProjects credentials={credentials} />}
-
-        {/* TAB 2: GALLERY */}
-        {activeTab === "gallery" && <AdminGallery credentials={credentials} />}
 
         {/* TAB 2: PROFILE & HERO */}
         {activeTab === "profile" && (

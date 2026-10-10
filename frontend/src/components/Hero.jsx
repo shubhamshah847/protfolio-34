@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowUpRight, Circle, GraduationCap, MapPin } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Circle, GraduationCap, MapPin } from "lucide-react";
 import Reveal from "./Reveal.jsx";
 import TypedHeadline from "./TypedHeadline.jsx";
 import { useSite } from "../context/SiteContext.jsx";
@@ -39,6 +39,9 @@ export default function Hero({ onNavigate }) {
         <div className="flex flex-wrap gap-3 mt-8">
           <button className="btn-primary" onClick={() => onNavigate("projects")}>
             View Projects <ArrowUpRight size={16} />
+          </button>
+          <button className="btn-ghost" onClick={() => onNavigate("about")}>
+            Read my story <ArrowDown size={16} />
           </button>
           <button className="btn-ghost" onClick={() => onNavigate("contact")}>
             Let&apos;s connect <ArrowUpRight size={16} />

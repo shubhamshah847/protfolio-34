@@ -5,7 +5,6 @@ import contactRouter from "./routes/contact.js";
 import messageRouter from "./routes/message.js";
 import projectsRouter from "./routes/projects.js";
 import siteRouter from "./routes/site.js";
-import galleryRouter from "./routes/gallery.js";
 
 dotenv.config();
 
@@ -49,7 +48,6 @@ app.use("/api/contact", contactRouter);
 app.use("/api/message", messageRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/site", siteRouter);
-app.use("/api/gallery", galleryRouter);
 
 
 // Basic 404 + error handling

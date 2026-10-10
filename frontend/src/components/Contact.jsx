@@ -78,7 +78,7 @@ export default function Contact() {
     <section id="contact" className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t" style={{ borderColor: "var(--border)" }}>
       <Reveal>
         <div className="section-label mono">
-          <span className="tab-dot" style={{ background: "#ffd166" }} /> 04 — contact
+          <span className="tab-dot" style={{ background: "#ffd166" }} /> 06 — contact
         </div>
         <h2 className="font-bold text-2xl mb-3">Let's work together</h2>
         <p style={{ color: "var(--text-muted)", maxWidth: 480 }}>

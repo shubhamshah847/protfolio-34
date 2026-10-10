@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { DEFAULT_GALLERY, mergeGallery, mergeProjects, SITE } from "../data/site.js";
+import { mergeProjects, SITE } from "../data/site.js";
 
 const configuredApiUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 export const API_URL = configuredApiUrl || (import.meta.env.DEV ? "http://localhost:5000" : "");
@@ -8,7 +8,6 @@ const SiteContext = createContext(null);
 
 const STORAGE_SITE_KEY = "portfolio_live_site_profile";
 const STORAGE_PROJECTS_KEY = "portfolio_live_projects";
-const STORAGE_GALLERY_KEY = "portfolio_live_gallery";
 
 function getInitialSite() {
   try {
@@ -36,23 +35,9 @@ function getInitialProjects() {
   return mergeProjects([]);
 }
 
-function getInitialGallery() {
-  try {
-    const cached = window.localStorage.getItem(STORAGE_GALLERY_KEY);
-    if (cached) {
-      const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length > 0) return mergeGallery(parsed);
-    }
-  } catch (e) {
-    console.warn("Could not load cached gallery:", e);
-  }
-  return DEFAULT_GALLERY;
-}
-
 export function SiteProvider({ children }) {
   const [site, setSite] = useState(getInitialSite);
   const [projects, setProjects] = useState(getInitialProjects);
-  const [gallery, setGallery] = useState(getInitialGallery);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -85,18 +70,6 @@ export function SiteProvider({ children }) {
         }
       }
 
-      // Fetch gallery
-      const galleryRes = await fetch(`${API_URL}/api/gallery`).catch(() => null);
-      if (galleryRes && galleryRes.ok) {
-        const galleryData = await galleryRes.json().catch(() => ({}));
-        if (Array.isArray(galleryData.data)) {
-          const merged = mergeGallery(galleryData.data);
-          setGallery(merged);
-          try {
-            window.localStorage.setItem(STORAGE_GALLERY_KEY, JSON.stringify(merged));
-          } catch (_) {}
-        }
-      }
     } catch (err) {
       console.warn("Could not fetch remote portfolio data:", err);
       setError("Using offline data");
@@ -214,92 +187,17 @@ export function SiteProvider({ children }) {
     }
   };
 
-  const saveGalleryItem = async (photoData, credentials) => {
-    const headers = {
-      "Content-Type": "application/json",
-      ...(credentials ? {
-        "x-admin-email": credentials.email,
-        "x-admin-code": credentials.code,
-      } : {}),
-    };
-
-    try {
-      const response = await fetch(`${API_URL}/api/gallery`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(photoData),
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error || "Could not save image.");
-      }
-
-      const saved = result.data;
-      setGallery((current) => {
-        const index = current.findIndex((item) => item.id === saved.id);
-        const updated = index >= 0
-          ? current.map((item, i) => (i === index ? saved : item))
-          : [saved, ...current];
-        try {
-          window.localStorage.setItem(STORAGE_GALLERY_KEY, JSON.stringify(updated));
-        } catch (_) {}
-        return updated;
-      });
-
-      return { ok: true, data: saved };
-    } catch (err) {
-      console.error("Save gallery error:", err);
-      return { ok: false, error: err.message || "Could not save image." };
-    }
-  };
-
-  const deleteGalleryItem = async (photoId, credentials) => {
-    const headers = {
-      ...(credentials ? {
-        "x-admin-email": credentials.email,
-        "x-admin-code": credentials.code,
-      } : {}),
-    };
-
-    try {
-      const response = await fetch(`${API_URL}/api/gallery/${encodeURIComponent(photoId)}`, {
-        method: "DELETE",
-        headers,
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) {
-        throw new Error(result.error || "Failed to delete image.");
-      }
-
-      setGallery((current) => {
-        const filtered = current.filter((item) => item.id !== photoId);
-        try {
-          window.localStorage.setItem(STORAGE_GALLERY_KEY, JSON.stringify(filtered));
-        } catch (_) {}
-        return filtered;
-      });
-
-      return { ok: true };
-    } catch (err) {
-      console.error("Delete gallery error:", err);
-      return { ok: false, error: err.message || "Could not delete image." };
-    }
-  };
-
   return (
     <SiteContext.Provider
       value={{
         site,
         projects,
-        gallery,
         loading,
         error,
         refreshData,
         updateSiteProfile,
         saveProject,
         deleteProject,
-        saveGalleryItem,
-        deleteGalleryItem,
       }}
     >
       {children}

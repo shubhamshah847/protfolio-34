@@ -33,10 +33,4 @@ export async function siteCollection() {
   return connectedClient.db(databaseName).collection("site");
 }
 
-export async function galleryCollection() {
-  if (!clientPromise) await messagesCollection();
-  const connectedClient = await clientPromise;
-  return connectedClient.db(databaseName).collection("gallery");
-}
-
 

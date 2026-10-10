@@ -18,7 +18,6 @@ function normalizeProject(input = {}) {
     github: String(input.github || "#").trim(),
     live: String(input.live || "#").trim(),
     accent: String(input.accent || "teal").trim(),
-    image: String(input.image || "").trim(),
     updatedAt: new Date().toISOString(),
   };
 }

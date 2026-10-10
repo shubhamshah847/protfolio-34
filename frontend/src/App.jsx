@@ -3,6 +3,7 @@ import Navbar from "./components/Navbar.jsx";
 import Hero from "./components/Hero.jsx";
 import About from "./components/About.jsx";
 import Projects from "./components/Projects.jsx";
+import Focus from "./components/Focus.jsx";
 import Skills from "./components/Skills.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
@@ -27,14 +28,17 @@ function PortfolioMain() {
       <Hero onNavigate={scrollTo} />
       <About />
       <Projects />
-      <section className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t" style={{ borderColor: "var(--border)" }}>
+      <section id="approach" className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t scroll-mt-24" style={{ borderColor: "var(--border)" }}>
         <div className="max-w-2xl mb-10">
           <div className="section-label mono flex items-center gap-2" style={{ color: "#6ec6ca" }}>
             03 — signature approach
           </div>
           <h2 className="font-bold text-2xl sm:text-3xl mt-1 tracking-tight">
-            I build software that feels thoughtful, useful, and distinct.
+            How I turn an idea into something useful.
           </h2>
+          <p className="mt-3" style={{ color: "var(--text-muted)", lineHeight: 1.7 }}>
+            A practical, curious approach: understand the problem, build the right foundations, then keep improving with feedback.
+          </p>
         </div>
 
         <div className="grid gap-5 md:grid-cols-3">
@@ -69,6 +73,7 @@ function PortfolioMain() {
           </div>
         </div>
       </section>
+      <Focus />
       <Skills />
       <Contact />
       <Footer />

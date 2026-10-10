@@ -10,7 +10,7 @@ export default function Skills() {
     <section id="skills" className="relative z-10 max-w-6xl mx-auto px-6 py-20 border-t" style={{ borderColor: "var(--border)" }}>
       <Reveal>
         <div className="section-label mono">
-          <span className="tab-dot" style={{ background: "#8bd3a0" }} /> 03 — skills
+          <span className="tab-dot" style={{ background: "#8bd3a0" }} /> 05 — skills
         </div>
         <h2 className="font-bold text-2xl mb-10">Tools of the trade</h2>
       </Reveal>
