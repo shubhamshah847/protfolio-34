@@ -88,6 +88,8 @@ export const SITE = {
 
 
 
+export const DEFAULT_GALLERY = [];
+
 export function normalizeProjectId(project = {}) {
   return String(project.id || project.name || "")
     .trim()
