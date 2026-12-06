@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { Github, Linkedin, Mail, Menu, X } from "lucide-react";
+import { Code2, Github, Linkedin, Mail, Menu, X } from "lucide-react";
 import { TABS } from "../data/site.js";
 import { useSite } from "../context/SiteContext.jsx";
+import { useScrollProgress } from "../hooks/useScrollProgress.js";
 
 const ICONS = { Github, Linkedin, Mail };
 
@@ -9,11 +10,12 @@ export default function Navbar({ active, onNavigate }) {
   const { site } = useSite();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const scrollProgress = useScrollProgress();
   const socials = Array.isArray(site?.socials) ? site.socials : [];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
-    window.addEventListener("scroll", onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -26,13 +28,22 @@ export default function Navbar({ active, onNavigate }) {
     <nav className={`navbar ${scrolled ? "scrolled" : ""}`}>
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <div className="flex items-center">
-          <div
-            className="mono px-4 py-2.5 font-semibold text-sm cursor-pointer"
+          <button
+            type="button"
+            className="flex items-center gap-2.5 px-4 py-2.5 cursor-pointer bg-transparent border-0 text-left"
             style={{ color: "var(--text)", borderRight: "1px solid var(--border)" }}
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           >
-            {site.name || "Shubham"}
-          </div>
+            <span className="nav-brand-badge" aria-hidden="true">
+              <Code2 size={14} />
+            </span>
+            <span className="leading-tight">
+              <span className="mono font-semibold text-sm block">{site.name || "Shubham"}</span>
+              <span className="mono text-[10px] block" style={{ color: "var(--text-muted)" }}>
+                portfolio
+              </span>
+            </span>
+          </button>
           <div className="hidden md:flex">
             {TABS.map((t) => (
               <button
@@ -68,7 +79,7 @@ export default function Navbar({ active, onNavigate }) {
       </div>
 
       {menuOpen && (
-        <div className="md:hidden flex flex-col border-t" style={{ borderColor: "var(--border)" }}>
+        <div className="md:hidden flex flex-col border-t bg-white/95 backdrop-blur-md" style={{ borderColor: "var(--border)" }}>
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -92,6 +103,10 @@ export default function Navbar({ active, onNavigate }) {
           </div>
         </div>
       )}
+
+      <div className="nav-progress-track" aria-hidden="true">
+        <div className="nav-progress-fill" style={{ width: `${scrollProgress}%` }} />
+      </div>
     </nav>
   );
 }

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#111114"/>
+  <defs>
+    <radialGradient id="aiOrb" cx="50%" cy="50%" r="45%">
+      <stop offset="0%" stop-color="#FAFAFA" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#71717A" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#111114" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="750" fill="url(#aiOrb)"/>
+
+  <!-- Concentric Neural Rings -->
+  <circle cx="600" cy="375" r="240" stroke="#27272A" stroke-width="1.5"/>
+  <circle cx="600" cy="375" r="165" stroke="#3F3F46" stroke-width="1.5" stroke-dasharray="6 8"/>
+  <circle cx="600" cy="375" r="90" stroke="#71717A" stroke-width="1.5"/>
+  <circle cx="600" cy="375" r="28" fill="#FAFAFA"/>
+
+  <!-- Graph Edges -->
+  <g stroke="#52525B" stroke-width="1.5">
+    <line x1="600" y1="375" x2="380" y2="230"/>
+    <line x1="600" y1="375" x2="840" y2="220"/>
+    <line x1="600" y1="375" x2="860" y2="490"/>
+    <line x1="600" y1="375" x2="360" y2="510"/>
+    <line x1="380" y1="230" x2="840" y2="220" stroke-opacity="0.4"/>
+    <line x1="360" y1="510" x2="860" y2="490" stroke-opacity="0.4"/>
+  </g>
+
+  <!-- Satellite Nodes -->
+  <circle cx="380" cy="230" r="18" fill="#18181B" stroke="#E4E4E7" stroke-width="2"/>
+  <circle cx="840" cy="220" r="18" fill="#18181B" stroke="#E4E4E7" stroke-width="2"/>
+  <circle cx="860" cy="490" r="18" fill="#18181B" stroke="#E4E4E7" stroke-width="2"/>
+  <circle cx="360" cy="510" r="18" fill="#18181B" stroke="#E4E4E7" stroke-width="2"/>
+  <circle cx="600" cy="135" r="10" fill="#22C55E"/>
+  <circle cx="600" cy="615" r="10" fill="#52525B"/>
+</svg>

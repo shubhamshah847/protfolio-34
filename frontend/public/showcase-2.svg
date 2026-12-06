@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" fill="none">
+  <rect width="1200" height="750" fill="#FAFAFA"/>
+  <defs>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#D4D4D8"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#dots)"/>
+
+  <!-- Hardware Board -->
+  <rect x="170" y="185" width="380" height="380" rx="22" fill="#09090B"/>
+  <rect x="200" y="215" width="320" height="320" rx="14" fill="#18181B" stroke="#27272A" stroke-width="1.5"/>
+  <rect x="290" y="305" width="140" height="140" rx="12" fill="#09090B" stroke="#52525B" stroke-width="1.5"/>
+  <circle cx="360" cy="375" r="24" fill="#27272A" stroke="#FAFAFA" stroke-width="1.5"/>
+  <circle cx="242" cy="252" r="8" fill="#22C55E"/>
+  <circle cx="270" cy="252" r="8" fill="#3F3F46"/>
+
+  <!-- Pins -->
+  <g stroke="#71717A" stroke-width="4" stroke-linecap="round">
+    <line x1="255" y1="325" x2="290" y2="325"/><line x1="255" y1="350" x2="290" y2="350"/>
+    <line x1="255" y1="375" x2="290" y2="375"/><line x1="255" y1="400" x2="290" y2="400"/>
+    <line x1="255" y1="425" x2="290" y2="425"/>
+    <line x1="430" y1="325" x2="465" y2="325"/><line x1="430" y1="350" x2="465" y2="350"/>
+    <line x1="430" y1="375" x2="465" y2="375"/><line x1="430" y1="400" x2="465" y2="400"/>
+    <line x1="430" y1="425" x2="465" y2="425"/>
+  </g>
+
+  <!-- Live Telemetry Card -->
+  <rect x="640" y="205" width="400" height="340" rx="20" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
+  <rect x="676" y="245" width="140" height="12" rx="6" fill="#09090B"/>
+  <rect x="676" y="272" width="210" height="8" rx="4" fill="#A1A1AA"/>
+  <path d="M 676 420 Q 726 340, 776 390 T 876 355 T 976 330 L 1004 345" stroke="#09090B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <line x1="676" y1="465" x2="1004" y2="465" stroke="#E4E4E7" stroke-width="1.5"/>
+  <rect x="676" y="488" width="90" height="24" rx="12" fill="#F0FDF4" stroke="#BBF7D0"/>
+  <circle cx="696" cy="500" r="4" fill="#16A34A"/>
+  <rect x="784" y="494" width="110" height="10" rx="5" fill="#E4E4E7"/>
+
+  <!-- Link Line -->
+  <path d="M 550 375 L 640 375" stroke="#09090B" stroke-width="2" stroke-dasharray="6 6"/>
+</svg>

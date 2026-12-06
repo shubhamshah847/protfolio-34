@@ -1,11 +1,8 @@
 import { messagesCollection } from "./lib/mongo.js";
 import { requireAdmin } from "./lib/admin.js";
+
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
 
 function getPageOptions(query = {}) {
   const requestedPage = Number.parseInt(query.page, 10);
@@ -16,6 +13,14 @@ function getPageOptions(query = {}) {
     : DEFAULT_LIMIT;
 
   return { page, limit };
+}
+
+function extractMessageId(req) {
+  if (req.query?.id) return String(req.query.id).trim();
+  const path = String(req.url || "").split("?")[0];
+  const segment = path.split("/").filter(Boolean).pop() || "";
+  if (!segment || segment === "message" || segment === "message.js") return "";
+  return decodeURIComponent(segment).trim();
 }
 
 export default async function handler(req, res) {
@@ -54,12 +59,15 @@ export default async function handler(req, res) {
   if (req.method === "DELETE") {
     if (!requireAdmin(req, res)) return;
     try {
-      const messageId = req.query?.id || req.url.split("/").filter(Boolean).pop();
+      const messageId = extractMessageId(req);
+      if (!messageId) {
+        return res.status(400).json({ ok: false, error: "Message id is required." });
+      }
       const messages = await messagesCollection();
       const result = await messages.deleteOne({ id: messageId });
 
       if (result.deletedCount === 0) {
-        return res.status(404).json({ error: "Message not found." });
+        return res.status(404).json({ ok: false, error: "Message not found." });
       }
 
       return res.status(200).json({ ok: true, message: "Message deleted." });

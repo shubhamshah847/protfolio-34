@@ -1,36 +1,48 @@
 import { MongoClient } from "mongodb";
 
-const databaseName = process.env.MONGO_DB_NAME || "shubham";
+const clientOptions = {
+  maxPoolSize: 10,
+  serverSelectionTimeoutMS: 5000,
+};
 
-let client;
 let clientPromise;
 
-export async function messagesCollection() {
+async function getClient() {
   if (!clientPromise) {
     const uri = process.env.MONGO_URI;
     if (!uri) {
       throw new Error("MONGO_URI is not configured.");
     }
-    client = new MongoClient(uri, {
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 5000,
+    const client = new MongoClient(uri, clientOptions);
+    clientPromise = client.connect().catch((error) => {
+      clientPromise = undefined;
+      throw error;
     });
-    clientPromise = client.connect();
   }
-  const connectedClient = await clientPromise;
-  return connectedClient.db(databaseName).collection("messages");
+  return clientPromise;
+}
+
+function getDatabaseName() {
+  if (process.env.MONGO_DB_NAME && process.env.MONGO_DB_NAME.trim()) {
+    return process.env.MONGO_DB_NAME.trim();
+  }
+  const match = String(process.env.MONGO_URI || "").match(/mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/i);
+  return match?.[1] ? decodeURIComponent(match[1]) : "shubham";
+}
+
+export async function messagesCollection() {
+  const client = await getClient();
+  return client.db(getDatabaseName()).collection("messages");
 }
 
 export async function projectsCollection() {
-  if (!clientPromise) await messagesCollection();
-  const connectedClient = await clientPromise;
-  return connectedClient.db(databaseName).collection("projects");
+  const client = await getClient();
+  return client.db(getDatabaseName()).collection("projects");
 }
 
 export async function siteCollection() {
-  if (!clientPromise) await messagesCollection();
-  const connectedClient = await clientPromise;
-  return connectedClient.db(databaseName).collection("site");
+  const client = await getClient();
+  return client.db(getDatabaseName()).collection("site");
 }
 
 

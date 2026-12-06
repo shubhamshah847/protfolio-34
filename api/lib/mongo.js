@@ -25,19 +25,27 @@ async function getClient() {
   return clientPromise;
 }
 
+function getDatabaseName() {
+  if (process.env.MONGO_DB_NAME && process.env.MONGO_DB_NAME.trim()) {
+    return process.env.MONGO_DB_NAME.trim();
+  }
+  const match = String(process.env.MONGO_URI || "").match(/mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/i);
+  return match?.[1] ? decodeURIComponent(match[1]) : "shubham";
+}
+
 export async function messagesCollection() {
   const client = await getClient();
-  return client.db(process.env.MONGO_DB_NAME || "shubham").collection("messages");
+  return client.db(getDatabaseName()).collection("messages");
 }
 
 export async function projectsCollection() {
   const client = await getClient();
-  return client.db(process.env.MONGO_DB_NAME || "shubham").collection("projects");
+  return client.db(getDatabaseName()).collection("projects");
 }
 
 export async function siteCollection() {
   const client = await getClient();
-  return client.db(process.env.MONGO_DB_NAME || "shubham").collection("site");
+  return client.db(getDatabaseName()).collection("site");
 }
 
 

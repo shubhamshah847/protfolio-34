@@ -3,7 +3,6 @@ import {
   Check,
   Crop,
   FlipHorizontal,
-  Maximize2,
   RefreshCw,
   RotateCw,
   Sliders,
@@ -22,6 +21,7 @@ export default function ImageCropModal({
   initialAspect = "16:9",
 }) {
   const [imageSrc, setImageSrc] = useState(initialImage);
+  const [fileError, setFileError] = useState("");
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0);
   const [flipH, setFlipH] = useState(false);
@@ -44,6 +44,7 @@ export default function ImageCropModal({
   useEffect(() => {
     if (isOpen) {
       setImageSrc(initialImage || "");
+      setFileError("");
       setZoom(1);
       setRotation(0);
       setFlipH(false);
@@ -57,21 +58,34 @@ export default function ImageCropModal({
     }
   }, [isOpen, initialImage, initialAspect]);
 
+  useEffect(() => {
+    if (!isDragging) return undefined;
+    const stopDragging = () => setIsDragging(false);
+    window.addEventListener("mouseup", stopDragging);
+    window.addEventListener("touchend", stopDragging);
+    return () => {
+      window.removeEventListener("mouseup", stopDragging);
+      window.removeEventListener("touchend", stopDragging);
+    };
+  }, [isDragging]);
+
   if (!isOpen) return null;
 
   const handleFileSelect = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      alert("Please choose a valid image file.");
+      setFileError("Please choose a valid image file (PNG, JPG, WebP, or GIF).");
       return;
     }
+    setFileError("");
     const reader = new FileReader();
     reader.onload = () => {
       setImageSrc(reader.result);
       setOffset({ x: 0, y: 0 });
       setZoom(1);
       setRotation(0);
+      setFlipH(false);
       setCropRect({ x: 0, y: 0, width: 100, height: 100 });
     };
     reader.readAsDataURL(file);
@@ -81,15 +95,15 @@ export default function ImageCropModal({
   const handlePointerDown = (e) => {
     if (!imageSrc) return;
     setIsDragging(true);
-    const clientX = e.clientX || e.touches?.[0]?.clientX || 0;
-    const clientY = e.clientY || e.touches?.[0]?.clientY || 0;
+    const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+    const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
     dragStart.current = { x: clientX - offset.x, y: clientY - offset.y };
   };
 
   const handlePointerMove = (e) => {
     if (!isDragging) return;
-    const clientX = e.clientX || e.touches?.[0]?.clientX || 0;
-    const clientY = e.clientY || e.touches?.[0]?.clientY || 0;
+    const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+    const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
     setOffset({
       x: clientX - dragStart.current.x,
       y: clientY - dragStart.current.y,
@@ -120,62 +134,67 @@ export default function ImageCropModal({
     return null; // free
   };
 
-  // Export cropped canvas
+  // Export cropped canvas matching viewport preview accurately
   const handleApplyCrop = () => {
     if (!imageSrc) return;
 
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
+      const boxElem = containerRef.current;
+      const imgElem = imageRef.current;
+      const boxW = boxElem?.clientWidth || 400;
+      const boxH = boxElem?.clientHeight || 400;
+      const baseW = imgElem?.offsetWidth || boxW;
+      const baseH = imgElem?.offsetHeight || boxH;
 
-      const sourceX = (cropRect.x / 100) * img.naturalWidth;
-      const sourceY = (cropRect.y / 100) * img.naturalHeight;
-      const sourceWidth = (cropRect.width / 100) * img.naturalWidth;
-      const sourceHeight = (cropRect.height / 100) * img.naturalHeight;
+      const maxDim = Math.max(boxW, boxH, 1);
+      const naturalScale = Math.max(img.naturalWidth / Math.max(baseW, 1), 1);
+      const renderScale = Math.min(1600 / maxDim, Math.max(2, naturalScale));
 
-      const targetAspect = getAspectRatioNumeric() || sourceWidth / sourceHeight || img.naturalWidth / img.naturalHeight;
-      let outputWidth = Math.min(Math.max(sourceWidth, 200), 1200);
-      let outputHeight = outputWidth / targetAspect;
+      const stageCanvas = document.createElement("canvas");
+      stageCanvas.width = Math.max(1, Math.round(boxW * renderScale));
+      stageCanvas.height = Math.max(1, Math.round(boxH * renderScale));
+      const stageCtx = stageCanvas.getContext("2d");
 
-      if (outputHeight > 1200) {
-        outputHeight = 1200;
-        outputWidth = outputHeight * targetAspect;
-      }
+      stageCtx.fillStyle = "#000000";
+      stageCtx.fillRect(0, 0, stageCanvas.width, stageCanvas.height);
+      stageCtx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
 
-      canvas.width = Math.max(1, Math.round(outputWidth));
-      canvas.height = Math.max(1, Math.round(outputHeight));
-
-      ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturation}%)`;
-
-      const cropBoxElem = containerRef.current;
-      const scaleFactor = cropBoxElem ? canvas.width / cropBoxElem.clientWidth : 1;
-
-      ctx.save();
-      ctx.translate(canvas.width / 2, canvas.height / 2);
-      ctx.rotate((rotation * Math.PI) / 180);
-      ctx.scale(flipH ? -1 : 1, 1);
-      ctx.translate(offset.x * scaleFactor, offset.y * scaleFactor);
-
-      const drawWidth = canvas.width / zoom;
-      const drawHeight = canvas.height / zoom;
-      ctx.drawImage(
-        img,
-        sourceX,
-        sourceY,
-        sourceWidth,
-        sourceHeight,
-        -drawWidth / 2,
-        -drawHeight / 2,
-        drawWidth,
-        drawHeight,
+      stageCtx.save();
+      stageCtx.translate(
+        stageCanvas.width / 2 + offset.x * renderScale,
+        stageCanvas.height / 2 + offset.y * renderScale
       );
-      ctx.restore();
+      stageCtx.scale(flipH ? -zoom : zoom, zoom);
+      stageCtx.rotate((rotation * Math.PI) / 180);
+      stageCtx.drawImage(
+        img,
+        (-baseW * renderScale) / 2,
+        (-baseH * renderScale) / 2,
+        baseW * renderScale,
+        baseH * renderScale
+      );
+      stageCtx.restore();
 
-      const croppedDataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      const sx = (cropRect.x / 100) * stageCanvas.width;
+      const sy = (cropRect.y / 100) * stageCanvas.height;
+      const sw = Math.max(1, (cropRect.width / 100) * stageCanvas.width);
+      const sh = Math.max(1, (cropRect.height / 100) * stageCanvas.height);
+
+      const outScale = Math.min(1, 1200 / Math.max(sw, sh));
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = Math.max(1, Math.round(sw * outScale));
+      outCanvas.height = Math.max(1, Math.round(sh * outScale));
+      const outCtx = outCanvas.getContext("2d");
+      outCtx.drawImage(stageCanvas, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
+
+      const croppedDataUrl = outCanvas.toDataURL("image/jpeg", 0.85);
       onSave(croppedDataUrl);
       onClose();
+    };
+    img.onerror = () => {
+      setFileError("Could not process this image. Please try another file.");
     };
     img.src = imageSrc;
   };
@@ -198,16 +217,21 @@ export default function ImageCropModal({
         {/* Header */}
         <div className="crop-modal-header">
           <div className="flex items-center gap-2">
-            <Crop size={18} className="text-red-500" />
+            <Crop size={18} className="text-white" />
             <h3 className="font-semibold text-base text-white">{title}</h3>
           </div>
-          <button className="icon-btn" onClick={onClose} type="button" aria-label="Close modal">
+          <button className="text-zinc-400 hover:text-white transition-colors" onClick={onClose} type="button" aria-label="Close modal">
             <X size={18} />
           </button>
         </div>
 
         {/* Body */}
         <div className="crop-modal-body">
+          {fileError && (
+            <div className="mb-3 rounded-lg border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-200 mono">
+              {fileError}
+            </div>
+          )}
           {!imageSrc ? (
             <div className="crop-upload-placeholder">
               <UploadCloud size={40} className="text-gray-400 mb-3" />
@@ -518,7 +542,7 @@ export default function ImageCropModal({
           </button>
           <button
             type="button"
-            className="btn-primary"
+            className="btn-primary !bg-white !text-zinc-950 hover:!bg-zinc-200"
             onClick={handleApplyCrop}
             disabled={!imageSrc}
           >

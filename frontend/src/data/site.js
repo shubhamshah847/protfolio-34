@@ -35,6 +35,40 @@ export const SITE = {
   ],
   goal:
     "To become a skilled software engineer, gain real-world experience through internships and hackathons, and build useful products that combine software, AI, and technology.",
+  highlights: [
+    { label: "Stack", value: "MERN & Postgres", detail: "End-to-end web apps" },
+    { label: "Hackathons", value: "24h Rapid Builds", detail: "Hardware x Software" },
+    { label: "Exploring", value: "GenAI & Agents", detail: "Practical AI workflows" },
+  ],
+  showcase: [
+    {
+      id: "frame-1",
+      tag: "01 // ARCHITECTURE",
+      title: "Full-Stack System Design",
+      caption:
+        "Structuring clean REST APIs, MongoDB schemas, and modular React interfaces built to stay fast and maintainable.",
+      image: "",
+      fallback: "/showcase-1.svg",
+    },
+    {
+      id: "frame-2",
+      tag: "02 // HACKATHON BUILD",
+      title: "Hardware × Software Prototypes",
+      caption:
+        "Connecting live microcontroller sensors to real-time web dashboards under 24-hour hackathon sprints.",
+      image: "",
+      fallback: "/showcase-2.svg",
+    },
+    {
+      id: "frame-3",
+      tag: "03 // AI WORKFLOWS",
+      title: "Generative AI Experiments",
+      caption:
+        "Exploring AI agents, smart search, and practical automation woven cleanly into everyday products.",
+      image: "",
+      fallback: "/showcase-3.svg",
+    },
+  ],
   projects: [
     {
       name: "student-hub",
@@ -82,11 +116,12 @@ export function normalizeProjectId(project = {}) {
   return String(project.id || project.name || "")
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, "-");
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-export function mergeProjects(remoteProjects = []) {
-  if (Array.isArray(remoteProjects) && remoteProjects.length > 0) {
+export function mergeProjects(remoteProjects = [], initialized = false) {
+  if (Array.isArray(remoteProjects) && (remoteProjects.length > 0 || initialized)) {
     return remoteProjects.map((proj) => {
       const project = { ...proj };
       delete project.image;
@@ -96,8 +131,8 @@ export function mergeProjects(remoteProjects = []) {
         tags: Array.isArray(project.tags)
           ? project.tags
           : typeof project.tags === "string"
-          ? project.tags.split(",").map((t) => t.trim()).filter(Boolean)
-          : [],
+            ? project.tags.split(",").map((t) => t.trim()).filter(Boolean)
+            : [],
       };
     });
   }
@@ -109,11 +144,12 @@ export function mergeProjects(remoteProjects = []) {
 }
 
 export const TABS = [
-  { id: "about", label: "About", dot: "#6EC6CA" },
-  { id: "projects", label: "Projects", dot: "#FF8A65" },
-  { id: "approach", label: "Approach", dot: "#8BD3A0" },
-  { id: "focus", label: "Focus", dot: "#B69CFF" },
-  { id: "skills", label: "Skills", dot: "#8BD3A0" },
-  { id: "contact", label: "Contact", dot: "#FFD166" },
+  { id: "about", label: "About", dot: "#09090b" },
+  { id: "projects", label: "Projects", dot: "#09090b" },
+  { id: "showcase", label: "Showcase", dot: "#09090b" },
+  { id: "approach", label: "Approach", dot: "#09090b" },
+  { id: "focus", label: "Focus", dot: "#09090b" },
+  { id: "skills", label: "Skills", dot: "#09090b" },
+  { id: "contact", label: "Contact", dot: "#09090b" },
 ];
 
