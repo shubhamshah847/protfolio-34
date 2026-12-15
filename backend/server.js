@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +8,8 @@ import contactRouter from "./routes/contact.js";
 import messageRouter from "./routes/message.js";
 import projectsRouter from "./routes/projects.js";
 import siteRouter from "./routes/site.js";
+import authMiddleware from "./utils/authMiddleware.js";
+import { authGoogle, authGoogleCallback } from "./utils/googleConnect.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config();
@@ -43,6 +46,7 @@ app.use(
 );
 app.use(express.json({ limit: "15mb" }));
 app.use(express.urlencoded({ extended: true, limit: "15mb" }));
+app.use(cookieParser());
 
 app.get("/", (_req, res) => {
   res.json({ status: "ok", service: "shubham-portfolio-backend" });
@@ -53,6 +57,8 @@ app.use("/api/message", messageRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/site", siteRouter);
 
+app.get("/auth/google", authGoogle);
+app.get("/auth/google/callback", authMiddleware, authGoogleCallback);
 
 // Basic 404 + error handling
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
