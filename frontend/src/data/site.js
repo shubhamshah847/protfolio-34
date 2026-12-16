@@ -1,6 +1,8 @@
 // ============================================================
 // SITE CONFIG — edit everything here, the layout stays put.
 // ============================================================
+import { DEFAULT_PRIVACY_POLICY, DEFAULT_TERMS_OF_SERVICE } from "./legalContent.js";
+
 export const SITE = {
   name: "Shubham",
   role: "Computer Science Student & Full-Stack Developer",
@@ -9,6 +11,8 @@ export const SITE = {
   tagline:
     "I turn ideas into real projects — from student management systems to hackathon builds that mix hardware, software, and a bit of AI.",
   email: "shubhamshah.business05@gmail.com",
+  privacyPolicy: DEFAULT_PRIVACY_POLICY,
+  termsOfService: DEFAULT_TERMS_OF_SERVICE,
   socials: [
     { label: "GitHub", href: "https://github.com/shubhamshah847", icon: "Github" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/shubham-shah-631160401/", icon: "Linkedin" },

@@ -12,7 +12,13 @@ export default function Footer() {
       <span className="mono" style={{ fontSize: "12px", color: "var(--text-muted)" }}>
         © {new Date().getFullYear()} {site?.name || "Shubham"}. Built with React &amp; Node.js.
       </span>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <a className="mono legal-footer-link" href="/privacy-policy">
+          Privacy Policy
+        </a>
+        <a className="mono legal-footer-link" href="/terms">
+          Terms of Service
+        </a>
         <span className="mono" style={{ fontSize: "12px", color: "var(--text-muted)" }}>
           designed &amp; coded with care
         </span>

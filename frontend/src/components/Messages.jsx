@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  FileText,
   FolderGit2,
   GraduationCap,
   Image as ImageIcon,
@@ -132,6 +133,11 @@ export default function Messages({ onNavigateHome }) {
     exploring: (site?.skills?.exploring || []).join(", "),
   });
 
+  const [legalForm, setLegalForm] = useState({
+    privacyPolicy: site?.privacyPolicy || "",
+    termsOfService: site?.termsOfService || "",
+  });
+
   // Sync state when site context changes
   useEffect(() => {
     if (!site) return;
@@ -165,6 +171,11 @@ export default function Messages({ onNavigateHome }) {
       backend: (site.skills?.backend || []).join(", "),
       tools: (site.skills?.tools || []).join(", "),
       exploring: (site.skills?.exploring || []).join(", "),
+    });
+
+    setLegalForm({
+      privacyPolicy: site.privacyPolicy || "",
+      termsOfService: site.termsOfService || "",
     });
   }, [site]);
 
@@ -349,6 +360,26 @@ export default function Messages({ onNavigateHome }) {
     }
   };
 
+  const saveLegalPages = async (e) => {
+    e.preventDefault();
+    const privacyPolicy = legalForm.privacyPolicy.trim();
+    const termsOfService = legalForm.termsOfService.trim();
+    if (!privacyPolicy || !termsOfService) {
+      notify("Both legal pages need content before they can be saved.", "error");
+      return;
+    }
+
+    setSavingSection("legal");
+    const res = await updateSiteProfile({ privacyPolicy, termsOfService }, credentials);
+    setSavingSection("");
+
+    if (res.ok) {
+      notify("Legal pages saved — live on website.", "success");
+    } else {
+      notify(res.error || "Error saving legal pages.", "error");
+    }
+  };
+
   useEffect(() => {
     if (credentials) loadMessages();
   }, [credentials]);
@@ -456,6 +487,7 @@ export default function Messages({ onNavigateHome }) {
     { id: "profile", label: "Profile & Hero", icon: User },
     { id: "about", label: "About & Bio", icon: GraduationCap },
     { id: "skills", label: "Skills", count: totalSkillsCount, icon: Wrench },
+    { id: "legal", label: "Legal", icon: FileText },
     { id: "messages", label: "Inbox", count: messages.length, icon: Mail },
   ];
 
@@ -910,6 +942,60 @@ export default function Messages({ onNavigateHome }) {
               <div className="project-editor-actions pt-4 border-t mt-6 flex justify-end" style={{ borderColor: "var(--border)" }}>
                 <button className="btn-primary" type="submit" disabled={savingSection === "skills"}>
                   <Save size={15} /> {savingSection === "skills" ? "Saving..." : "Save Skills"}
+                </button>
+              </div>
+            </form>
+          </section>
+        )}
+
+        {activeTab === "legal" && (
+          <section className="admin-panel-section admin-card-animate">
+            <div className="admin-section-heading">
+              <div>
+                <p className="admin-eyebrow">Policies</p>
+                <h2>Privacy Policy &amp; Terms</h2>
+                <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>
+                  Edit the public legal pages. Use Markdown headings with <code>##</code>,
+                  bullets with <code>-</code>, and bold text with <code>**text**</code>.
+                </p>
+              </div>
+            </div>
+
+            <form className="project-editor" onSubmit={saveLegalPages}>
+              <div className="project-editor-grid">
+                <label className="field-label project-editor-wide">
+                  Privacy Policy
+                  <textarea
+                    className="field-input"
+                    rows={24}
+                    value={legalForm.privacyPolicy}
+                    onChange={(e) =>
+                      setLegalForm({ ...legalForm, privacyPolicy: e.target.value })
+                    }
+                    spellCheck="false"
+                  />
+                </label>
+
+                <label className="field-label project-editor-wide">
+                  Terms of Service
+                  <textarea
+                    className="field-input"
+                    rows={24}
+                    value={legalForm.termsOfService}
+                    onChange={(e) =>
+                      setLegalForm({ ...legalForm, termsOfService: e.target.value })
+                    }
+                    spellCheck="false"
+                  />
+                </label>
+              </div>
+
+              <div
+                className="project-editor-actions pt-4 border-t mt-6 flex justify-end"
+                style={{ borderColor: "var(--border)" }}
+              >
+                <button className="btn-primary" type="submit" disabled={savingSection === "legal"}>
+                  <Save size={15} /> {savingSection === "legal" ? "Saving..." : "Save Legal Pages"}
                 </button>
               </div>
             </form>

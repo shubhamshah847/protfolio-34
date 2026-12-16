@@ -10,6 +10,7 @@ import Skills from "./components/Skills.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
 import Messages from "./components/Messages.jsx";
+import LegalPage from "./components/LegalPage.jsx";
 import { TABS } from "./data/site.js";
 import { useActiveSection } from "./hooks/useActiveSection.js";
 import { SiteProvider } from "./context/SiteContext.jsx";
@@ -69,10 +70,14 @@ export default function App() {
   };
 
   const isAdmin = pathname === "/admin" || pathname === "/messages";
+  const legalDocument =
+    pathname === "/privacy-policy" ? "privacy" : pathname === "/terms" ? "terms" : null;
 
   return (
     <SiteProvider>
-      {isAdmin ? (
+      {legalDocument ? (
+        <LegalPage type={legalDocument} />
+      ) : isAdmin ? (
         <Messages onNavigateHome={() => navigate("/")} />
       ) : (
         <PortfolioMain />
