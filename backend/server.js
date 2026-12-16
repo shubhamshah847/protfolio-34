@@ -17,7 +17,8 @@ import {
   sendEmail,
 } from "./utils/googleTools.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const serverFilePath = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(serverFilePath);
 dotenv.config();
 dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
@@ -95,6 +96,10 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ error: "Something went wrong." });
 });
 
-app.listen(PORT, () => {
-  console.log(`Backend running at http://localhost:${PORT}`);
-});
+export default app;
+
+if (process.argv[1] && path.resolve(process.argv[1]) === serverFilePath) {
+  app.listen(PORT, () => {
+    console.log(`Backend running at http://localhost:${PORT}`);
+  });
+}
