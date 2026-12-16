@@ -18,18 +18,31 @@ function getDatabaseName(uri) {
   return match?.[1] ? decodeURIComponent(match[1]) : "shubham";
 }
 
+let googleConnectionPromise;
+
 export async function ensureDatabaseConnection() {
-  if (mongoose.connection.readyState === 1) return;
-  if (mongoose.connection.readyState === 2) {
-    await mongoose.connection.asPromise();
-    return;
+  if (!googleConnectionPromise) {
+    const uri = process.env.MONGO_URI_AI;
+    if (!uri) {
+      throw new Error("MONGO_URI_AI is not configured.");
+    }
+
+    const connection = mongoose.createConnection(uri, {
+      dbName: getDatabaseName(uri),
+    });
+    googleConnectionPromise = connection
+      .asPromise()
+      .then(() =>
+        connection.models.ConnectedAccount ||
+        connection.model("ConnectedAccount", ConnectedAccount.schema)
+      )
+      .catch((error) => {
+        googleConnectionPromise = undefined;
+        throw error;
+      });
   }
 
-  const uri = process.env.MONGO_URI_AI;
-  if (!uri) {
-    throw new Error("MONGO_URI_AI is not configured.");
-  }
-  await mongoose.connect(uri, { dbName: getDatabaseName(uri) });
+  return googleConnectionPromise;
 }
 
 export function createGoogleOAuthClient() {
@@ -49,14 +62,14 @@ export async function saveGoogleTokens(userId, tokens) {
   if (!userId || !tokens.access_token) {
     throw new Error("A user ID and Google access token are required.");
   }
-  await ensureDatabaseConnection();
+  const ConnectedAccountModel = await ensureDatabaseConnection();
 
   const update = { accessToken: encrypt(tokens.access_token) };
   if (tokens.refresh_token) update.refreshToken = encrypt(tokens.refresh_token);
   if (Number.isFinite(tokens.expiry_date)) update.expiryDate = tokens.expiry_date;
   if (tokens.scope) update.scopes = tokens.scope.split(" ");
 
-  await ConnectedAccount.findOneAndUpdate(
+  await ConnectedAccountModel.findOneAndUpdate(
     { userId, provider: "google" },
     { $set: update, $setOnInsert: { userId, provider: "google" } },
     { upsert: true, setDefaultsOnInsert: true }
@@ -64,8 +77,8 @@ export async function saveGoogleTokens(userId, tokens) {
 }
 
 export async function getGoogleClients(userId) {
-  await ensureDatabaseConnection();
-  const account = await ConnectedAccount.findOne({ userId, provider: "google" });
+  const ConnectedAccountModel = await ensureDatabaseConnection();
+  const account = await ConnectedAccountModel.findOne({ userId, provider: "google" });
   if (!account) {
     throw new Error("Please connect your Google account first.");
   }
@@ -86,7 +99,7 @@ export async function getGoogleClients(userId) {
     if (tokens.expiry_date) update.expiryDate = tokens.expiry_date;
 
     if (Object.keys(update).length) {
-      void ConnectedAccount.updateOne(
+      void ConnectedAccountModel.updateOne(
         { _id: account._id },
         { $set: update }
       ).catch((error) => {

@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 import userModel from "../models/user.model.js";
-import { ensureDatabaseConnection } from "./googleClient.js";
+import { ensureMongooseConnection } from "../lib/mongoose.js";
 
 export default async function authMiddleware(req, res, next) {
   const token = req.cookies?.token;
@@ -25,7 +25,7 @@ export default async function authMiddleware(req, res, next) {
   }
 
   try {
-    await ensureDatabaseConnection();
+    await ensureMongooseConnection();
     const user = await userModel.findById(decoded.id);
     if (!user) {
       return res.status(401).json({ message: "Unauthorized access." });

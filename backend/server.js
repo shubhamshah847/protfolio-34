@@ -10,6 +10,12 @@ import projectsRouter from "./routes/projects.js";
 import siteRouter from "./routes/site.js";
 import authMiddleware from "./utils/authMiddleware.js";
 import { authGoogle, authGoogleCallback } from "./utils/googleConnect.js";
+import {
+  createEvent,
+  listEmails,
+  listEvents,
+  sendEmail,
+} from "./utils/googleTools.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config();
@@ -59,6 +65,28 @@ app.use("/api/site", siteRouter);
 
 app.get("/auth/google", authGoogle);
 app.get("/auth/google/callback", authMiddleware, authGoogleCallback);
+
+const googleToolEndpoint = (toolFunction) => async (req, res, next) => {
+  const userId = req.user?._id ?? req.user?.id;
+  if (!userId) {
+    return res.status(401).json({ error: "Authenticated user is required." });
+  }
+
+  try {
+    res.json(await toolFunction(req.body || {}, userId));
+  } catch (error) {
+    if (error instanceof TypeError) {
+      return res.status(400).json({ error: error.message });
+    }
+    next(error);
+  }
+};
+
+const googleToolRouteSuffix = process.env.URI ? `-${process.env.URI}` : "";
+app.post(`/list-events${googleToolRouteSuffix}`, authMiddleware, googleToolEndpoint(listEvents));
+app.post(`/create-event${googleToolRouteSuffix}`, authMiddleware, googleToolEndpoint(createEvent));
+app.post(`/list-emails${googleToolRouteSuffix}`, authMiddleware, googleToolEndpoint(listEmails));
+app.post(`/send-email${googleToolRouteSuffix}`, authMiddleware, googleToolEndpoint(sendEmail));
 
 // Basic 404 + error handling
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
