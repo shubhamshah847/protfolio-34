@@ -10,6 +10,14 @@ dotenv.config({
   path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.env"),
 });
 
+function getDatabaseName(uri) {
+  const configuredName = process.env.MONGO_DB_NAME?.trim();
+  if (configuredName) return configuredName;
+
+  const match = String(uri).match(/mongodb(?:\+srv)?:\/\/[^/]+\/([^?]+)/i);
+  return match?.[1] ? decodeURIComponent(match[1]) : "shubham";
+}
+
 export async function ensureDatabaseConnection() {
   if (mongoose.connection.readyState === 1) return;
   if (mongoose.connection.readyState === 2) {
@@ -17,11 +25,11 @@ export async function ensureDatabaseConnection() {
     return;
   }
 
-  const uri = process.env.MONGO_URI || process.env.MONGO_URI_AI_AI;
+  const uri = process.env.MONGO_URI_AI;
   if (!uri) {
-    throw new Error("MONGO_URI is not configured.");
+    throw new Error("MONGO_URI_AI is not configured.");
   }
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, { dbName: getDatabaseName(uri) });
 }
 
 export function createGoogleOAuthClient() {
