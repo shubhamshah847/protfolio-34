@@ -32,7 +32,7 @@ export const authGoogleCallback = async (req, res) => {
     const oauth2Client = createGoogleOAuthClient();
     const { tokens } = await oauth2Client.getToken(code);
     await saveGoogleTokens(userId, tokens);
-    return res.redirect("http://localhost:5173/");
+    return res.redirect("http://localhost:5173/google/callback?status=connected");
   } catch (error) {
     console.error("Google OAuth callback failed:", error);
     return res.status(500).send("Auth failed");

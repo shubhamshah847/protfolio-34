@@ -4,6 +4,7 @@
   "rewrites": [
     { "source": "/admin", "destination": "/index.html" },
     { "source": "/messages", "destination": "/index.html" },
+    { "source": "/google/callback", "destination": "/index.html" },
     { "source": "/privacy-policy", "destination": "/index.html" },
     { "source": "/terms", "destination": "/index.html" },
     { "source": "/api/site", "destination": "/api/site.js" },
