@@ -64,7 +64,7 @@ app.use("/api/message", messageRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/site", siteRouter);
 
-app.get("/auth/google", authGoogle);
+app.get("/auth/google", authMiddleware, authGoogle);
 app.get("/auth/google/callback", authMiddleware, authGoogleCallback);
 
 const googleToolEndpoint = (toolFunction) => async (req, res, next) => {

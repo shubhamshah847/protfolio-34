@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import {
   createGoogleOAuthClient,
   saveGoogleTokens,
@@ -5,9 +6,15 @@ import {
 
 export const authGoogle = (_req, res) => {
   const oauth2Client = createGoogleOAuthClient();
+  const state = jwt.sign(
+    { sub: _req.params._id, purpose: "google-oauth" },
+    process.env.SERVICE_API_SECRET,
+    { expiresIn: "10m" }
+  );
   const url = oauth2Client.generateAuthUrl({
     access_type: "offline",
     prompt: "consent",
+    state,
     scope: [
       "https://www.googleapis.com/auth/calendar",
       "https://www.googleapis.com/auth/gmail.readonly",
